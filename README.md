@@ -67,6 +67,12 @@ file such as `fys240-optics.css` (course accent), and `applet.css` (panels, slid
 segmented controls, readouts). New applets link all three before their own `<style>`, which
 should hold only layout and figure-specific colours.
 
+An opt-in visual style, AAAS Teen (Science/AAAS palette, greyscale first, teen cartoon line style), lives in
+`assets/css/aaas-teen.css` and `assets/js/aaas-teen.js`. Set `data-style="aaas-teen"` on `<html>` and link
+`aaas-teen.css` after `base.css` to remap the accent tokens and font; figures use the `.at-*` classes or the
+`AAASTeen` helpers. Rules, tokens and a live sheet are in `docs/aaas-teen/` (`STYLE_GUIDE.md`,
+`aaas-teen.style.json`, `preview.html`). Applets without the attribute are unchanged.
+
 When adding an applet, link it from the course `index.html`, add
 `<script src="../assets/js/course-back.js" defer></script>` before `</body>` (adds the back-to-course link), and add its path to
 `APP_SHELL` in `service-worker.js`, then bump `CACHE_NAME` so installed copies update.

@@ -1,14 +1,16 @@
-const CACHE_NAME = "physics-applets-v41";
+const CACHE_NAME = "physics-applets-v42";
 const APP_SHELL = [
   "index.html",
   "manifest.json",
   "assets/css/base.css",
   "assets/css/applet.css",
+  "assets/css/aaas-teen.css",
   "assets/css/fys232-structure-of-matter.css",
   "assets/css/fys240-optics.css",
   "assets/css/fys310-solid-state-physics.css",
   "assets/css/photonics.css",
   "assets/js/course-back.js",
+  "assets/js/aaas-teen.js",
   "assets/js/waveguide-core.js",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",

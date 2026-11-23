@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-style="aaas-teen">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AAAS Teen style</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/aaas-teen.css">
+<link rel="stylesheet" href="../../assets/css/applet.css">
+<style>
+  body { max-width: 760px; margin: 0 auto; padding: 18px 14px 48px; height: auto; }
+  .card { margin: 0 0 12px; }
+  .lead { color: var(--text-dim); margin: 0 0 14px; font-size: var(--fs-body); }
+  .grp { font-size: var(--fs-small); color: var(--text-dim); margin: 10px 0 5px; }
+  .grp:first-of-type { margin-top: 0; }
+  .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+  .sw { border: 1px solid rgba(128,128,128,.35); border-radius: 4px; padding: 6px; min-height: 58px; font-size: 11.5px;
+        display: flex; flex-direction: column; justify-content: flex-end; line-height: 1.25; }
+  .sw b { font-size: 12px; }
+  .sw span { font-family: var(--font-mono); font-size: 11px; }
+  .ratio { margin: 0 0 10px; }
+  .ratio .t { display: flex; justify-content: space-between; font-size: var(--fs-label); margin-bottom: 3px; }
+  .ratio .t span { color: var(--text-dim); }
+  .ratio .bar { display: flex; height: 14px; border: 2px solid #1B1919; background: #fff; }
+  .ratio .bar i { display: block; height: 100%; }
+  .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .figcap { font-size: var(--fs-small); color: var(--text-dim); margin: 6px 2px 0; }
+  .ctrl { margin-top: 8px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <a class="back" href="../../index.html">&larr; All courses</a>
+  <h1>AAAS Teen style</h1>
+  <p class="lead">Science (AAAS) palette, greyscale first, drawn in the teen cartoon line style. Everything here is rendered with <code>assets/css/aaas-teen.css</code> and <code>assets/js/aaas-teen.js</code>. Rules: <a href="STYLE_GUIDE.md">STYLE_GUIDE.md</a>, tokens: <a href="aaas-teen.style.json">aaas-teen.style.json</a>.</p>
+
+  <section class="card">
+    <h2>Palette and roles</h2>
+    <div id="palette"></div>
+  </section>
+
+  <section class="card">
+    <h2>How much colour</h2>
+    <div id="ratios"></div>
+    <p class="note">Share of ink, grey included. Red is used once per figure (spectra are the exception).</p>
+  </section>
+
+  <section class="card">
+    <h2>Figures</h2>
+    <div class="figs">
+      <div><div id="f-prism" class="at-card"></div><p class="figcap">Dispersion: white light in ink, spectrum in red, green, navy. Glass is five navy bands.</p></div>
+      <div><div id="f-lens" class="at-card"></div><p class="figcap">Thin lens: navy rays lead, the red key ray goes through the centre. The lens tint is lighter than glass.</p></div>
+      <div><div id="f-line" class="at-card"></div><p class="figcap">Guided plot 75:20:5: grey context, navy lead, red marks the peak.</p></div>
+      <div><div id="f-bar" class="at-card"></div><p class="figcap">Spotlight plot 90:10: everything grey except the one bar that matters.</p></div>
+    </div>
+    <p class="note">Figure cards stay white in both themes. Figures are never inverted.</p>
+  </section>
+
+  <section class="card">
+    <h2>Applet controls (applet.css with the remap)</h2>
+    <div id="f-live" class="at-card"></div>
+    <div class="ctrl">
+      <label for="u">Object distance u <span class="val" id="uOut">110</span></label>
+      <input type="range" id="u" min="90" max="150" value="110">
+    </div>
+    <p style="margin:6px 0 0">Image distance v = <span class="val at-key-value" id="vOut">132</span>, focal length f = 60</p>
+    <div class="btns">
+      <button class="btn" id="bReset">Reset</button>
+      <button class="btn" id="bRays" aria-pressed="true">Show rays</button>
+      <button class="btn" id="bKey" aria-pressed="true">Key ray</button>
+    </div>
+    <p class="legend-note" style="margin-top:10px">
+      <span class="at-legend-item"><span class="at-swatch" style="background:var(--at-navy)"></span>lead ray</span>
+      <span class="at-legend-item"><span class="at-swatch" style="background:var(--at-red)"></span>key ray, answer</span>
+      <span class="at-legend-item"><span class="at-swatch" style="background:var(--at-marker)"></span>focus, object</span>
+    </p>
+  </section>
+
+<script src="../../assets/js/aaas-teen.js"></script>
+<script>
+"use strict";
+const A = AAASTeen, T = A.T;
+const $ = id => document.getElementById(id);
+const lum = h => { const [r,g,b] = [1,3,5].map(i => { const v = parseInt(h.slice(i,i+2),16)/255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*r + .7152*g + .0722*b; };
+const fg = h => lum(h) > .4 ? "#000" : "#fff";
+
+(function () {
+  const sw = list => '<div class="sw-grid">' + list.map(([n,h]) =>
+    `<div class="sw" style="background:${h};color:${fg(h)}"><b>${n}</b><span>${h}</span></div>`).join("") + "</div>";
+  const c = T.c;
+  $("palette").innerHTML =
+    '<p class="grp">Neutrals</p>' + sw([["paper",c.paper],["ink",c.ink],["outline",c.outline],["grey dark","#4D4D4D"],["grey mid","#666666"],["grey light","#999999"],["grey pale","#CCCCCC"],["construct",c.construct]]) +
+    '<p class="grp">AAAS colours: navy leads, red is key</p>' + sw([["navy",c.navy],["red",c.red],["green",c.green],["purple",c.purple],["teal",c.teal],["violet","#5F559B"],["magenta","#A20056"],["crimson","#BB0021"],["marker",c.marker]]) +
+    '<p class="grp">Navy tints: glass (dark, mid, light) and lens</p>' + sw([["glass 1",T.glass[0]],["glass 2",T.glass[1]],["glass 3",T.glass[2]],["lens 1",T.lens[0]],["lens 2",T.lens[1]],["lens 3",T.lens[2]]]);
+})();
+
+(function () {
+  const g = "#999999", n = T.c.navy, r = T.c.red;
+  const cat = ["#3B4992","#EE0000","#008B45","#631879","#008280","#BB0021","#5F559B","#A20056"];
+  const R = [
+    ["Figures", "75 : 20 : 5", [[75,g],[20,n],[5,r]]],
+    ["Spotlight plot", "90 : 10", [[90,g],[10,r]]],
+    ["Guided plot", "75 : 20 : 5", [[75,g],[20,n],[5,r]]],
+    ["Hero or overview", "60 : 30 : 10", [[60,g],[30,n],[10,r]]],
+    ["Categorical (max 8)", "one hue per category", cat.map(x => [12.5,x])]
+  ];
+  $("ratios").innerHTML = R.map(x => `<div class="ratio"><div class="t">${x[0]}<span>${x[1]}</span></div><div class="bar">${x[2].map(s => `<i style="width:${s[0]}%;background:${s[1]}"></i>`).join("")}</div></div>`).join("");
+})();
+
+/* figures */
+function figPrism(){
+  const id="fp"; let s="";
+  s += A.edge("M200,36 L136,154 L264,154 Z","url(#"+id+"-prism)");
+  s += A.ray(id,44,132,165.3,100,{role:"white"});
+  s += A.ray(id,165.3,100,237.1,104.4,{role:"white",arrow:false});
+  s += A.ray(id,237.1,104.4,340,148,{c:A.T.spectrum.long,role:"key"});
+  s += A.ray(id,237.1,104.4,338,172,{c:A.T.spectrum.mid,role:"second"});
+  s += A.ray(id,237.1,104.4,332,196,{c:A.T.spectrum.short,role:"lead"});
+  s += A.dot(44,132);
+  s += A.label(30,160,"white light",{anchor:"start"});
+  s += A.label(350,152,"red",{anchor:"start"});
+  s += A.label(348,176,"green",{anchor:"start"});
+  s += A.label(342,205,"blue",{anchor:"start"});
+  return A.svg(id,"0 0 420 220","Prism dispersion",s);
+}
+const F=60, LX=170, AX=100, H0=40;
+function figLens(u,rays,key){
+  const id="fl", v=1/(1/F-1/u), x0=LX-u, xi=LX+v, hi=H0*v/u; let s="";
+  s += A.line(16,AX,404,AX,{kind:"construct"});
+  s += A.edge("M"+LX+",46 Q"+(LX+30)+","+AX+" "+LX+",154 Q"+(LX-30)+","+AX+" "+LX+",46 Z","url(#"+id+"-lens)");
+  if (rays) {
+    if (key) s += A.ray(id,x0,AX-H0,xi,AX+hi,{role:"key",arrow:false});
+    s += A.ray(id,x0,AX-H0,LX-4,AX-H0,{role:"lead"});
+    s += A.ray(id,LX,AX-H0,xi,AX+hi,{role:"lead"});
+  }
+  s += A.ray(id,x0,AX,x0,AX-H0,{role:"white"});
+  s += A.ray(id,xi,AX,xi,AX+hi,{role:"white"});
+  s += A.dot(LX-F,AX)+A.dot(LX+F,AX);
+  s += A.label(LX-F,AX+24,"F")+A.label(LX+F+12,AX-12,"F");
+  s += A.label(Math.max(6,x0-18),AX+24,"object",{anchor:"start"})+A.label(xi,AX+hi+22,"image");
+  return A.svg(id,"0 0 420 200","Thin lens ray diagram",s);
+}
+function figLine(){
+  const id="fg", W=420,H=210,m={l:34,r:14,t:16,b:28}, pw=W-m.l-m.r, ph=H-m.t-m.b; let s="";
+  [0,.25,.5,.75,1].forEach(t=>{const y=m.t+ph*(1-t); s+=`<line class="at-grid" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text class="at-tick" x="${m.l-6}" y="${y+3}" text-anchor="end">${t}</text>`;});
+  const curve=(a,p,o)=>Array.from({length:60},(_,i)=>{const x=i/59, y=Math.max(0,Math.min(1,o+a*Math.sin(x*6.2+p))); return (i?"L":"M")+(m.l+pw*x).toFixed(1)+","+(m.t+ph*(1-y)).toFixed(1);}).join(" ");
+  [[.18,1,.35],[.22,2.2,.5],[.16,3.4,.3]].forEach(c=>s+=`<path class="at-line-ctx" d="${curve(...c)}"/>`);
+  s += `<path class="at-line-lead" d="${curve(.3,0.2,.52)}"/>`;
+  const px=m.l+pw*((Math.PI/2-.2)/6.2), py=m.t+ph*(1-(.52+.3));
+  s += `<line class="at-axis" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}"/><line class="at-axis" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ph}"/>`;
+  s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${A.T.c.red}" stroke="${A.T.c.paper}" stroke-width="1.5"/>` + A.label(px+10,py-6,"peak",{anchor:"start",size:14});
+  return A.svg(id,"0 0 "+W+" "+H,"Guided line plot",s);
+}
+function figBar(){
+  const id="fb", W=420,H=210,m={l:34,r:14,t:16,b:28}, n=12, pw=W-m.l-m.r, ph=H-m.t-m.b, bw=pw/n; let s="";
+  const v=[3.1,3.9,4.4,4.0,5.2,6.1,8.2,5.6,4.7,4.1,3.6,3.3];
+  [0,2,4,6,8].forEach(t=>{const y=m.t+ph*(1-t/9.5); s+=`<line class="at-grid" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text class="at-tick" x="${m.l-6}" y="${y+3}" text-anchor="end">${t}</text>`;});
+  v.forEach((x,i)=>{const h=ph*x/9.5; s+=`<rect class="${i===6?"at-mark-key":"at-ctx"}" x="${(m.l+i*bw+bw*.14).toFixed(1)}" y="${(m.t+ph-h).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${h.toFixed(1)}"/>`;});
+  s += `<line class="at-axis" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}"/>`;
+  s += A.label(m.l+bw*6.5,m.t+ph*(1-8.2/9.5)-6,"the finding",{size:14});
+  return A.svg(id,"0 0 "+W+" "+H,"Spotlight bar plot",s);
+}
+$("f-prism").innerHTML = figPrism();
+$("f-line").innerHTML = figLine();
+$("f-bar").innerHTML = figBar();
+
+/* live lens */
+const st = {u:110, rays:true, key:true};
+function live(){
+  $("f-live").innerHTML = figLens(st.u, st.rays, st.key);
+  $("uOut").textContent = st.u;
+  $("vOut").textContent = (1/(1/F-1/st.u)).toFixed(0);
+}
+$("u").addEventListener("input", e => { st.u = +e.target.value; live(); });
+$("bReset").addEventListener("click", () => { st.u=110; st.rays=true; st.key=true; $("u").value=110;
+  $("bRays").setAttribute("aria-pressed","true"); $("bKey").setAttribute("aria-pressed","true"); live(); });
+$("bRays").addEventListener("click", e => { st.rays=!st.rays; e.currentTarget.setAttribute("aria-pressed", st.rays); live(); });
+$("bKey").addEventListener("click", e => { st.key=!st.key; e.currentTarget.setAttribute("aria-pressed", st.key); live(); });
+live();
+
+$("f-lens").innerHTML = figLens(110, true, true);
+</script>
+</body>
+</html>
