@@ -1,4 +1,4 @@
-const CACHE_NAME = "physics-applets-v42";
+const CACHE_NAME = "physics-applets-v43";
 const APP_SHELL = [
   "index.html",
   "manifest.json",
@@ -46,6 +46,7 @@ const APP_SHELL = [
   "fys501-laser-physics/spatial-hole-burning.html",
   "fys501-laser-physics/mode-competition.html",
   "fys501-laser-physics/output-coupler-optimization.html",
+  "fys501-laser-physics/term-alias-game.html",
   "photonics/index.html",
   "photonics/waveguide-mode-explorer.html"
 ];

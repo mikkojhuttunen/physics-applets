@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="../assets/js/gate.js" data-id="fys501/term-alias-game"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Term Alias: Laser Physics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f3; --panel:#ffffff; --panel-2:#f2f4f7; --text:#182032; --dim:#5b6478; --faint:#9299a8; --border:#dfe3ea;
+  --accent:#2d4fd6; --accent-ink:#ffffff; --deck:#2d4fd6; --green:#148a55; --red:#cc3d3a; --yellow:#b9820f;
+  --shadow:0 14px 34px -16px rgba(20,28,48,.35);
+  --font:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --num:"Schibsted Grotesk", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141d; --panel:#181e2a; --panel-2:#1f2634; --text:#e9edf5; --dim:#a2aabb; --faint:#6c7487; --border:#2a3242;
+    --accent:#6f89ff; --accent-ink:#0d1220; --deck:#3c55c9; --green:#3ccf86; --red:#f06a66; --yellow:#e6b545;
+    --shadow:0 16px 36px -16px rgba(0,0,0,.7); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141d; --panel:#181e2a; --panel-2:#1f2634; --text:#e9edf5; --dim:#a2aabb; --faint:#6c7487; --border:#2a3242;
+  --accent:#6f89ff; --accent-ink:#0d1220; --deck:#3c55c9; --green:#3ccf86; --red:#f06a66; --yellow:#e6b545;
+  --shadow:0 16px 36px -16px rgba(0,0,0,.7); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:10px 16px 44px}
+
+/* top bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:6px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.brand .logo{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.brand small{font-weight:500;color:var(--dim);font-size:.82rem}
+.tools{display:flex;gap:6px}
+.tool{background:none;border:1px solid var(--border);border-radius:9px;padding:6px 11px;font-size:.8rem;color:var(--dim);cursor:pointer}
+.tool:hover{color:var(--text);background:var(--panel)}
+
+/* setup */
+h1{font-size:clamp(2rem,8vw,2.6rem);line-height:1.05;letter-spacing:-.03em;margin:6px 0 8px;font-weight:800}
+.lead{color:var(--dim);margin:0 0 20px;max-width:46ch}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.field+.field{margin-top:14px}
+.flabel{font-weight:600}
+.stepper{display:flex;align-items:center;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.stepper button{width:42px;height:40px;border:0;background:var(--panel-2);cursor:pointer;font-size:1.25rem;line-height:1}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper span{min-width:42px;text-align:center;font:700 1.05rem var(--num);font-variant-numeric:tabular-nums}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+@media (max-width:340px){.names{grid-template-columns:1fr}}
+.namerow{display:flex;align-items:center;gap:8px;background:var(--panel-2);border-radius:9px;padding:0 10px;border:1px solid transparent}
+.namerow:focus-within{border-color:var(--accent)}
+.namerow .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.namerow input{flex:1;border:0;background:transparent;padding:8px 0;font:inherit;font-size:.92rem;color:var(--text);outline:none;min-width:0}
+.namerow input::placeholder{color:var(--faint)}
+.seg{display:flex;background:var(--panel-2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.88rem;color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:.8rem;padding:7px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--dim);display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,color .15s}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.45}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--panel))}
+.chip[aria-pressed="true"] i{opacity:1}
+.rules{margin-top:16px;padding:12px 16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--dim);font-size:.9rem}
+.rules summary{cursor:pointer;color:var(--text);font-weight:600}
+.rules ul{margin:10px 0 2px;padding-left:1.1rem;line-height:1.6}
+
+.btn{border:0;border-radius:12px;padding:14px 20px;font-weight:600;cursor:pointer;transition:transform .1s,filter .15s,background .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel);border:1px solid var(--border)}
+.btn.big{width:100%;font-size:1.05rem;padding:16px}
+.btn[disabled]{opacity:.4;cursor:default;transform:none;filter:none}
+
+/* game */
+.scorebar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 12px;scrollbar-width:none}
+.scorebar::-webkit-scrollbar{display:none}
+.pill{flex:none;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--border);font-size:.82rem;color:var(--dim)}
+.pill .dot{width:8px;height:8px;border-radius:50%}
+.pill b{font:700 .88rem var(--num);color:var(--text);font-variant-numeric:tabular-nums}
+.pill.on{border-color:var(--pc);color:var(--text);background:color-mix(in srgb,var(--pc) 12%,var(--panel))}
+.turnhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.who .k{font-size:.82rem;color:var(--dim)}
+.who .n{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;display:flex;align-items:center;gap:9px;word-break:break-word}
+.who .n .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.who .meta{font-size:.82rem;color:var(--faint);margin-top:3px;font-variant-numeric:tabular-nums}
+.who .meta b{font-weight:600}
+.who .meta .g{color:var(--green)} .who .meta .s{color:var(--red)}
+.timer{display:flex;align-items:center;gap:10px;flex:none}
+.ring{position:relative;width:78px;height:78px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:var(--border)}
+.ring .bar{stroke:var(--accent);stroke-linecap:round;transition:stroke .3s}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font:700 1.5rem/1 var(--num);font-variant-numeric:tabular-nums}
+.ring.warn .bar{stroke:var(--yellow)}
+.ring.danger .bar{stroke:var(--red)}
+.ring.danger .num{color:var(--red);animation:pulse .5s ease-in-out infinite alternate}
+.ring.idle .bar{stroke:var(--faint)}
+.ring.paused{opacity:.5}
+@keyframes pulse{to{transform:scale(1.12)}}
+.pausebtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--panel);cursor:pointer;display:grid;place-items:center;color:var(--dim)}
+.pausebtn:disabled{opacity:.35;cursor:default}
+.pausebtn svg{width:14px;height:14px;fill:currentColor}
+
+.stage{position:relative;height:clamp(260px,64vw,330px);perspective:1400px;margin:14px 0 20px}
+.slot{position:absolute;left:50%;top:0;bottom:0;width:min(100%,400px);transform:translateX(-50%)}
+.pile,.card{position:absolute;inset:0}
+.pile{border-radius:20px;background:#f7f7f3;border:1px solid rgba(24,32,50,.2);transition:opacity .3s}
+.pile.l1{transform:translate(5px,7px)}
+.pile.l2{transform:translate(10px,14px);filter:brightness(.95)}
+.pile.l3{transform:translate(15px,21px);filter:brightness(.9)}
+.card{transform-style:preserve-3d;will-change:transform;cursor:default}
+.card.tap{cursor:pointer}
+.face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 20px;box-shadow:var(--shadow)}
+.back,.ho-back{background-color:#fbfbf8;color:#182032;border:1px solid rgba(24,32,50,.2)}
+.back{box-shadow:var(--shadow),inset 0 0 0 9px #fbfbf8,inset 0 0 0 10px rgba(24,32,50,.16)}
+.ho-back .sign{width:112px;height:auto}
+.back .mk{display:grid;place-items:center;width:100%}
+.back .mk .sign{width:min(58%,200px);height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.back .lb{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;margin-top:14px;color:#182032}
+.back .hint{font-size:.82rem;margin-top:4px;color:#5b6478}
+.front{transform:rotateY(180deg);background:var(--panel);border:1px solid var(--border)}
+.front::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:var(--cc)}
+.front .cat{position:absolute;top:22px;left:18px;right:18px;font-size:.8rem;font-weight:600;color:var(--cc);line-height:1.3}
+.front .term{font-weight:800;font-size:clamp(1.55rem,7vw,2.3rem);line-height:1.12;letter-spacing:-.025em;text-wrap:balance;margin:6px 0 30px}
+.front .term.long{font-size:clamp(1.2rem,5.3vw,1.65rem)}
+.front .taboo{position:absolute;bottom:18px;left:14px;right:14px;font-size:.75rem;color:var(--faint)}
+.front .taboo span{display:inline-block;margin:6px 3px 0;padding:3px 9px;border-radius:7px;font-size:.8rem;font-weight:500;color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);text-decoration:line-through;text-decoration-thickness:1px}
+.stamp{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-7deg) scale(.4);opacity:0;pointer-events:none;font-weight:800;font-size:1.6rem;padding:10px 20px;border-radius:12px;border:3px solid var(--red);color:var(--red);background:color-mix(in srgb,var(--panel) 90%,transparent);transition:all .35s cubic-bezier(.3,1.6,.5,1);z-index:5;white-space:nowrap}
+.stamp.show{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}
+.pausecover{position:absolute;inset:0;z-index:6;display:grid;place-items:center;border-radius:20px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer}
+.pausecover div{text-align:center;font-weight:700;font-size:1.3rem}
+.pausecover small{display:block;font-weight:400;font-size:.85rem;color:var(--dim)}
+.delta{position:absolute;left:50%;top:38%;z-index:7;pointer-events:none;font:800 2.2rem/1 var(--num);animation:rise-out .8s ease-out both}
+.delta.g{color:var(--green)} .delta.s{color:var(--red)}
+@keyframes rise-out{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.05)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+
+.actions{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+.btn.skip{background:var(--panel);border:1.5px solid color-mix(in srgb,var(--red) 50%,var(--border));color:var(--red);font-size:1.02rem;padding:17px 10px}
+.btn.got{background:var(--green);color:#fff;font-size:1.02rem;padding:17px 10px}
+.btn .pts{font-weight:500;opacity:.8;margin-left:6px;font-variant-numeric:tabular-nums}
+.keys{text-align:center;font-size:.78rem;color:var(--faint);margin-top:12px}
+kbd{font:inherit;padding:1px 6px;border:1px solid var(--border);border-radius:5px;background:var(--panel)}
+
+/* summary */
+.sumhead{text-align:center;padding:4px 0 18px}
+.kicker{font-size:.88rem;color:var(--dim)}
+h2{font-size:1.65rem;margin:2px 0 4px;letter-spacing:-.02em;font-weight:800;word-break:break-word}
+.net{font:800 3.4rem/1 var(--num);margin:12px 0 10px;font-variant-numeric:tabular-nums}
+.net.pos{color:var(--green)} .net.neg{color:var(--red)}
+.counts{display:flex;justify-content:center;gap:18px;font-size:.9rem;color:var(--dim)}
+.counts b{color:var(--text)}
+.panel h3{font-size:1rem;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.panel .sub{font-size:.85rem;color:var(--dim);margin:0 0 6px}
+.ex{padding:13px 0 12px 14px;border-top:1px solid var(--border);position:relative}
+.ex::before{content:"";position:absolute;left:0;top:15px;bottom:14px;width:3px;border-radius:2px;background:var(--cc)}
+.ex .t{font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex .tg{font-size:.75rem;font-weight:500;color:var(--red);white-space:nowrap}
+.ex .tg.left{color:var(--yellow)}
+.ex .cat{font-size:.78rem;color:var(--faint);margin-top:1px}
+.ex p{margin:5px 0 0;color:var(--dim);font-size:.94rem;line-height:1.5}
+.empty{color:var(--dim);font-size:.92rem;margin:4px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--green) 11%,transparent);color:var(--green);font-size:.86rem;font-weight:500}
+.board{list-style:none;margin:6px 0 0;padding:0}
+.board li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.board li:first-child{border-top:0}
+.board .rk{width:20px;font-weight:600;font-size:.85rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.board .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.board .nm{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.board .st{font-size:.8rem;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.board .dl{font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums}
+.board .dl.pos{color:var(--green)} .board .dl.neg{color:var(--red)}
+.board .sc{font:800 1.1rem var(--num);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+
+/* play together */
+.modehint,.hint{font-size:.85rem;color:var(--dim);margin:10px 0 0;line-height:1.45}
+.xpbanner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 16px;margin-bottom:10px}
+.xpbanner .xk{display:block;font-size:.78rem;color:var(--dim)}
+.xpbanner b{font:800 2rem/1 var(--num);color:var(--accent);font-variant-numeric:tabular-nums}
+.xpbanner .xs{font-size:.82rem;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.stamp.ok{border-color:var(--green);color:var(--green)}
+.ring .xpl{position:absolute;left:0;right:0;bottom:15px;text-align:center;font:700 .58rem var(--font);letter-spacing:.08em;color:var(--dim);pointer-events:none}
+.ring.coop .num{padding-bottom:12px}
+.net small{font-size:1.25rem;font-weight:700;margin-left:6px}
+.ex .tg.ok{color:var(--green)}
+.coopres{text-align:center;margin:22px 0 18px}
+.coopres .net{margin:6px 0 10px}
+
+/* final */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:22px 0 18px}
+.pod{width:min(30%,110px);text-align:center}
+.pod .nm{font-weight:700;font-size:.92rem;margin-bottom:6px;overflow-wrap:anywhere}
+.pod .blk{border-radius:12px 12px 4px 4px;background:var(--pc);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:12px;font:800 1.3rem var(--num);transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.9,.3,1.1) both}
+.pod .blk small{font:600 .75rem var(--font);opacity:.9;margin-top:2px}
+.pod:nth-child(1) .blk{animation-delay:.25s} .pod:nth-child(2) .blk{animation-delay:.05s} .pod:nth-child(3) .blk{animation-delay:.45s}
+@keyframes grow{from{transform:scaleY(0)}}
+
+/* handoff */
+.handoff{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto}
+.ho-inner{width:min(100%,380px);text-align:center}
+.ho-kicker{font-size:.92rem;color:var(--dim);margin-bottom:22px}
+.ho-stage{perspective:1200px;height:236px;margin-bottom:26px;position:relative}
+.ho-pile{position:absolute;left:50%;top:0;width:176px;height:236px;margin-left:-88px;border-radius:18px;background:#f1f1ec;border:1px solid rgba(24,32,50,.2);transform:translate(8px,10px);opacity:.9}
+.ho-card{position:relative;width:176px;height:236px;margin:0 auto;transform-style:preserve-3d}
+.ho-card.go{animation:hodraw 1.2s cubic-bezier(.22,.8,.25,1) both}
+@keyframes hodraw{
+  0%{transform:translate(0,10px) rotateZ(0deg) rotateY(0deg) scale(1)}
+  32%{transform:translate(0,-34px) rotateZ(-4deg) rotateY(0deg) scale(1.05)}
+  100%{transform:translate(0,0) rotateZ(0deg) rotateY(180deg) scale(1)}
+}
+.ho-face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.ho-front{transform:rotateY(180deg);background:var(--pc);color:#fff}
+.ho-init{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:1.9rem;margin-bottom:14px}
+.ho-label{font-size:.8rem;opacity:.85;margin-bottom:2px}
+.ho-name{font-weight:800;font-size:1.35rem;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ho-msg{font-size:1.15rem;margin:0 0 6px}
+.ho-msg b{font-weight:800}
+.ho-then{font-size:.88rem;color:var(--dim);margin:0 0 22px}
+.rise{animation:rise .45s 1s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+
+/* celebrations */
+.fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60}
+.uni{position:absolute;left:0;width:var(--s);animation:run var(--dur) cubic-bezier(.3,.1,.7,.9) var(--delay) both;will-change:transform}
+@keyframes run{from{transform:translateX(-520px)}to{transform:translateX(calc(100vw + 60px))}}
+.uni .bob{animation:bob .3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2.5deg)}}
+.uni svg{display:block;width:100%;height:auto;overflow:visible}
+.uni .leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .3s ease-in-out infinite alternate}
+.uni .lf2{animation-delay:-.04s} .uni .lb1{animation-delay:-.3s} .uni .lb2{animation-delay:-.34s}
+@keyframes leg{from{transform:rotate(-42deg)}to{transform:rotate(42deg)}}
+.uni .tail{transform-box:fill-box;transform-origin:100% 0;animation:tail .25s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.uni .trail{position:absolute;right:86%;top:50%;width:400px;height:calc(var(--s) * .13);opacity:.85;
+  background:linear-gradient(to bottom,#f0553f 16.6%,#f2914b 0 33.3%,#e8d44d 0 50%,#3ecf6e 0 66.6%,#3e8ef7 0 83.3%,#7b5cfa 0);
+  -webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent)}
+.uni .sp{position:absolute;font-size:1.1rem;animation:twinkle .4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15;transform:scale(.6) rotate(0)}to{opacity:1;transform:scale(1.2) rotate(40deg)}}
+.streakbanner{position:fixed;left:50%;top:28%;z-index:70;pointer-events:none;opacity:0;white-space:nowrap;text-align:center;
+  font:800 clamp(2.2rem,11vw,3.6rem)/1.1 var(--font);letter-spacing:-.03em;
+  background:linear-gradient(90deg,#f0553f,#f2914b,#e8d44d,#3ecf6e,#3e8ef7,#7b5cfa);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.streakbanner.fire{background:linear-gradient(90deg,#fff3a0,#ffb020,#ff4d2e,#ff2bd6,#38e1ff);-webkit-background-clip:text;background-clip:text}
+.streakbanner.show{animation:bannerpop 2s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes bannerpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}
+  24%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+.laser{position:absolute;width:7px;margin-left:-3.5px;transform-origin:50% 0;border-radius:4px;
+  background:linear-gradient(90deg,var(--lc),#fff 50%,var(--lc));box-shadow:0 0 10px 3px var(--lc),0 0 34px 10px var(--lc);
+  animation:zap .42s ease-out var(--d) both}
+@keyframes zap{0%{opacity:1;clip-path:inset(0 0 100% 0)}35%{opacity:1;clip-path:inset(0 0 0 0)}70%{opacity:.9}100%{opacity:0;clip-path:inset(100% 0 0 0)}}
+.boom{position:absolute;width:0;height:0}
+.boom .flash{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 18%,#ffe066 30%,#ff8a1f 52%,rgba(255,60,30,.6) 66%,transparent 72%);animation:flash .62s ease-out var(--d) both}
+@keyframes flash{0%{transform:scale(0);opacity:1}35%{transform:scale(1.25);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.boom .ring{position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;border:3px solid #ffd34d;animation:ring .62s ease-out var(--d) both}
+@keyframes ring{0%{transform:scale(0);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.boom i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 8px var(--pc);animation:spark .65s cubic-bezier(.15,.7,.3,1) var(--d) both}
+@keyframes spark{0%{transform:translate(0,0) scale(1.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.shake{animation:shake .38s linear}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+
+@media (prefers-reduced-motion: reduce){
+  .shake{animation:none}
+  .ho-card.go{animation-duration:.2s} .rise{animation-delay:.1s;animation-duration:.1s}
+  .ring.danger .num{animation:none} .pod .blk{animation:none} .delta{animation-duration:.5s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M3.6 2.4Q1 8 3.6 13.6"/><path d="M12.4 2.4Q15 8 12.4 13.6"/><path d="M5.6 8H10.4"/></g></svg></span>
+      Term Alias <small>FYS.501</small>
+    </div>
+    <div class="tools">
+      <button class="tool" id="muteBtn" aria-pressed="false">Sound on</button>
+      <button class="tool" id="endBtn" hidden>End game</button>
+    </div>
+  </header>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <h1>Explain it without saying it.</h1>
+    <p class="lead">A team game for laser physics. One teammate explains, the rest of the team guesses, then the phone moves on to the next team.</p>
+
+    <div class="panel">
+      <div class="field"><div class="flabel">Game mode</div><div class="seg" id="segMode" role="group" aria-label="Game mode"></div></div>
+      <p class="modehint" id="modeHint"></p>
+    </div>
+
+    <div class="panel" id="teamsPanel">
+      <div class="field">
+        <div class="flabel">Teams</div>
+        <div class="stepper">
+          <button id="pMinus" aria-label="Fewer teams">&minus;</button>
+          <span id="pCount" aria-live="polite">2</span>
+          <button id="pPlus" aria-label="More teams">+</button>
+        </div>
+      </div>
+      <div class="names" id="names"></div>
+    </div>
+
+    <div class="panel" id="coopPanel" hidden>
+      <div class="field">
+        <div class="flabel">Players in the team</div>
+        <div class="stepper">
+          <button id="cMinus" aria-label="Fewer players">&minus;</button>
+          <span id="cCount" aria-live="polite">4</span>
+          <button id="cPlus" aria-label="More players">+</button>
+        </div>
+      </div>
+      <div class="names" id="cnames"></div>
+    </div>
+
+    <div class="panel">
+      <div class="field"><div class="flabel" id="lenLabel">Round length</div><div class="seg" id="segLen" role="group" aria-label="Round length"></div></div>
+      <div class="field"><div class="flabel">Rounds</div><div class="seg" id="segRounds" role="group" aria-label="Number of rounds"></div></div>
+      <p class="hint" id="roundHint" hidden></p>
+    </div>
+
+    <div class="panel">
+      <div class="flabel">Topics</div>
+      <div class="chips" id="chips" role="group" aria-label="Topics"></div>
+    </div>
+
+    <button class="btn primary big" id="startBtn">Start game</button>
+
+    <details class="rules">
+      <summary>How to play</summary>
+      <ul id="rulesVs">
+        <li>Each team takes a turn in every round. One teammate explains the cards while the rest of the team guesses. Swap the explainer every round.</li>
+        <li>Do not say the term or any crossed-out word. No gestures, spelling or rhymes.</li>
+        <li>Symbols and equations from the lectures are fair game. You may say “sigma” or “tau c” or “N two minus N one”, as long as the word is not crossed out.</li>
+        <li>Guessed gives the team +2 points. Skip costs the team 1 point.</li>
+        <li>A turn ends when the timer hits zero. The card on screen at that moment does not count.</li>
+        <li>Three correct guesses in a row bring out the unicorns and earn 1 bonus point. Five in a row calls in the space lasers and earns 2 bonus points. Six in a row sends an ultrashort few-cycle pulse across the screen (1 bonus point), and nine in a row builds a laser maze that ends in a V-shaped cavity (1 bonus point). Ten in a row sends two red beams into a nonlinear crystal that turns them into one green beam (2 bonus points). The pattern continues at 12, 15, 18, 20 and so on, and the streak resets on a skip or at the start of a turn.</li>
+        <li>After each turn you see a short example explanation for every card that was not guessed.</li>
+        <li>Then pass the device to the next team. The team with the highest score after the last round wins.</li>
+      </ul>
+      <ul id="rulesCoop" hidden>
+        <li>The whole team plays together against the clock. Tell the game how many players there are, and everybody takes turns as the explainer.</li>
+        <li>On each turn one player explains one term and the others guess. Do not say the term or any crossed-out word. No gestures, spelling or rhymes.</li>
+        <li>Symbols and equations from the lectures are fair game. You may say “sigma” or “tau c”, as long as the word is not crossed out.</li>
+        <li>When the term is guessed, press Guessed. The seconds left on the timer turn into XP: 1 second = 1 XP. If the time runs out, or the explainer gives up, the turn gives 0 XP.</li>
+        <li>One round means that every player has explained one term. The total XP of the team is shown all the time. At the end you see the result and the terms that were not guessed.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" hidden>
+    <div class="xpbanner" id="xpBanner" hidden><div><span class="xk">Team XP</span><b id="xpTotal">0</b></div><div class="xs" id="xpSub"></div></div>
+    <div class="scorebar" id="scorebar" aria-label="Scores"></div>
+    <div class="turnhead">
+      <div class="who">
+        <div class="k" id="turnKicker">Team playing</div>
+        <div class="n"><span class="dot" id="turnDot"></span><span id="turnName"></span></div>
+        <div class="meta" id="turnMeta"></div>
+      </div>
+      <div class="timer">
+        <button class="pausebtn" id="pauseBtn" aria-label="Pause"></button>
+        <div class="ring idle" id="ring" role="timer" aria-live="off">
+          <svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44" fill="none" stroke-width="7"/><circle class="bar" id="bar" cx="50" cy="50" r="44" fill="none" stroke-width="7"/></svg>
+          <div class="num" id="num">60</div>
+          <div class="xpl" id="xpl" hidden>XP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="slot" id="slot">
+        <div class="pile l3"></div><div class="pile l2"></div><div class="pile l1"></div>
+        <div class="card" id="card">
+          <div class="face back">
+            <div class="mk"><svg class="sign" width="176" viewBox="0 0 120 106" role="img" aria-label="Laser warning sign" xmlns="http://www.w3.org/2000/svg"><polygon points="60,9 111,98 9,98" fill="#f4e300" stroke="#f4e300" stroke-width="7" stroke-linejoin="round"/><polygon points="60,16 103,91 17,91" fill="#f4e300" stroke="#15151f" stroke-width="7.5" stroke-linejoin="round"/><g stroke="#15151f" stroke-linecap="butt"><line x1="67.5" y1="68.0" x2="75.0" y2="68.0" stroke-width="1.9"/><line x1="67.2" y1="70.5" x2="70.1" y2="71.2" stroke-width="1.5"/><line x1="66.2" y1="72.8" x2="72.7" y2="76.5" stroke-width="1.9"/><line x1="64.7" y1="74.7" x2="66.8" y2="76.8" stroke-width="1.5"/><line x1="62.8" y1="76.2" x2="66.5" y2="82.7" stroke-width="1.9"/><line x1="60.5" y1="77.2" x2="61.2" y2="80.1" stroke-width="1.5"/><line x1="58.0" y1="77.5" x2="58.0" y2="85.0" stroke-width="1.9"/><line x1="55.5" y1="77.2" x2="54.8" y2="80.1" stroke-width="1.5"/><line x1="53.2" y1="76.2" x2="49.5" y2="82.7" stroke-width="1.9"/><line x1="51.3" y1="74.7" x2="49.2" y2="76.8" stroke-width="1.5"/><line x1="49.8" y1="72.8" x2="43.3" y2="76.5" stroke-width="1.9"/><line x1="48.8" y1="70.5" x2="45.9" y2="71.2" stroke-width="1.5"/><line x1="48.5" y1="68.0" x2="41.0" y2="68.0" stroke-width="1.9"/><line x1="48.8" y1="65.5" x2="45.9" y2="64.8" stroke-width="1.5"/><line x1="49.8" y1="63.2" x2="43.3" y2="59.5" stroke-width="1.9"/><line x1="51.3" y1="61.3" x2="49.2" y2="59.2" stroke-width="1.5"/><line x1="53.2" y1="59.8" x2="49.5" y2="53.3" stroke-width="1.9"/><line x1="55.5" y1="58.8" x2="54.8" y2="55.9" stroke-width="1.5"/><line x1="58.0" y1="58.5" x2="58.0" y2="51.0" stroke-width="1.9"/><line x1="60.5" y1="58.8" x2="61.2" y2="55.9" stroke-width="1.5"/><line x1="62.8" y1="59.8" x2="66.5" y2="53.3" stroke-width="1.9"/><line x1="64.7" y1="61.3" x2="66.8" y2="59.2" stroke-width="1.5"/><line x1="66.2" y1="63.2" x2="72.7" y2="59.5" stroke-width="1.9"/><line x1="67.2" y1="65.5" x2="70.1" y2="64.8" stroke-width="1.5"/></g><circle cx="58" cy="68" r="7.2" fill="#15151f"/><line x1="65" y1="68" x2="94" y2="68" stroke="#15151f" stroke-width="1.8"/></svg></div>
+            <div class="lb">Term Alias</div>
+            <div class="hint" id="backHint">Tap to draw</div>
+          </div>
+          <div class="face front" id="front">
+            <div class="cat" id="cat"></div>
+            <div class="term" id="term"></div>
+            <div class="taboo" id="taboo"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stamp" id="stamp">Time's up</div>
+      <div class="pausecover" id="pauseCover" hidden><div>Paused<small>Tap to continue</small></div></div>
+    </div>
+
+    <button class="btn primary big" id="drawBtn">Draw the first card</button>
+    <div class="actions" id="actions" hidden>
+      <button class="btn skip" id="skipBtn">Skip<span class="pts">&minus;1</span></button>
+      <button class="btn got" id="gotBtn">Guessed<span class="pts">+2</span></button>
+    </div>
+    <div class="keys">Keyboard: <kbd>&larr;</kbd> <span id="kSkip">skip</span>, <kbd>&rarr;</kbd> guessed, <kbd>P</kbd> pause</div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="summary" hidden>
+    <div class="sumhead">
+      <div class="kicker" id="sumKicker"></div>
+      <h2 id="sumTitle"></h2>
+      <div class="net" id="sumNet">0</div>
+      <div class="counts" id="sumCounts"><span><b id="sumGot">0</b> guessed</span><span><b id="sumSkip">0</b> skipped</span><span id="sumBonusWrap" hidden><b id="sumBonus">0</b> streak bonus</span></div>
+      <div class="counts" id="coopCounts" hidden><span>Team total <b id="coopTotal">0</b> XP</span><span><b id="coopPossible">0</b> possible so far</span></div>
+    </div>
+    <div class="panel">
+      <h3 id="sumExplainH">How these could have been explained</h3>
+      <div id="sumExplain"></div>
+    </div>
+    <div class="panel" id="sumGotWrap">
+      <h3>Guessed</h3>
+      <div class="tags" id="sumGotList"></div>
+    </div>
+    <div class="panel">
+      <h3 id="sumBoardH">Scores</h3>
+      <ol class="board" id="sumBoard"></ol>
+    </div>
+    <button class="btn primary big" id="nextBtn">Next team</button>
+  </section>
+
+  <!-- FINAL -->
+  <section id="final" hidden>
+    <div class="sumhead">
+      <div class="kicker">Game over</div>
+      <h2 id="finTitle"></h2>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="panel"><h3 id="finBoardH">Final scores</h3><ol class="board" id="finBoard"></ol></div>
+    <div class="panel" id="finMissedWrap" hidden><h3>Terms to revisit</h3><p class="sub">These were not guessed. Here is how they could have been explained.</p><div id="finMissed"></div></div>
+    <div class="row2">
+      <button class="btn ghost" id="newBtn">Change setup</button>
+      <button class="btn primary" id="againBtn">Play again</button>
+    </div>
+  </section>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="streakbanner" id="banner" role="status"></div>
+
+<!-- HANDOFF -->
+<div class="handoff" id="handoff" hidden>
+  <div class="ho-inner">
+    <div class="ho-kicker" id="hoKicker"></div>
+    <div class="ho-stage">
+      <div class="ho-pile"></div>
+      <div class="ho-card" id="hoCard">
+        <div class="ho-face ho-back"><svg class="sign" width="112" viewBox="0 0 120 106" role="img" aria-label="Laser warning sign" xmlns="http://www.w3.org/2000/svg"><polygon points="60,9 111,98 9,98" fill="#f4e300" stroke="#f4e300" stroke-width="7" stroke-linejoin="round"/><polygon points="60,16 103,91 17,91" fill="#f4e300" stroke="#15151f" stroke-width="7.5" stroke-linejoin="round"/><g stroke="#15151f" stroke-linecap="butt"><line x1="67.5" y1="68.0" x2="75.0" y2="68.0" stroke-width="1.9"/><line x1="67.2" y1="70.5" x2="70.1" y2="71.2" stroke-width="1.5"/><line x1="66.2" y1="72.8" x2="72.7" y2="76.5" stroke-width="1.9"/><line x1="64.7" y1="74.7" x2="66.8" y2="76.8" stroke-width="1.5"/><line x1="62.8" y1="76.2" x2="66.5" y2="82.7" stroke-width="1.9"/><line x1="60.5" y1="77.2" x2="61.2" y2="80.1" stroke-width="1.5"/><line x1="58.0" y1="77.5" x2="58.0" y2="85.0" stroke-width="1.9"/><line x1="55.5" y1="77.2" x2="54.8" y2="80.1" stroke-width="1.5"/><line x1="53.2" y1="76.2" x2="49.5" y2="82.7" stroke-width="1.9"/><line x1="51.3" y1="74.7" x2="49.2" y2="76.8" stroke-width="1.5"/><line x1="49.8" y1="72.8" x2="43.3" y2="76.5" stroke-width="1.9"/><line x1="48.8" y1="70.5" x2="45.9" y2="71.2" stroke-width="1.5"/><line x1="48.5" y1="68.0" x2="41.0" y2="68.0" stroke-width="1.9"/><line x1="48.8" y1="65.5" x2="45.9" y2="64.8" stroke-width="1.5"/><line x1="49.8" y1="63.2" x2="43.3" y2="59.5" stroke-width="1.9"/><line x1="51.3" y1="61.3" x2="49.2" y2="59.2" stroke-width="1.5"/><line x1="53.2" y1="59.8" x2="49.5" y2="53.3" stroke-width="1.9"/><line x1="55.5" y1="58.8" x2="54.8" y2="55.9" stroke-width="1.5"/><line x1="58.0" y1="58.5" x2="58.0" y2="51.0" stroke-width="1.9"/><line x1="60.5" y1="58.8" x2="61.2" y2="55.9" stroke-width="1.5"/><line x1="62.8" y1="59.8" x2="66.5" y2="53.3" stroke-width="1.9"/><line x1="64.7" y1="61.3" x2="66.8" y2="59.2" stroke-width="1.5"/><line x1="66.2" y1="63.2" x2="72.7" y2="59.5" stroke-width="1.9"/><line x1="67.2" y1="65.5" x2="70.1" y2="64.8" stroke-width="1.5"/></g><circle cx="58" cy="68" r="7.2" fill="#15151f"/><line x1="65" y1="68" x2="94" y2="68" stroke="#15151f" stroke-width="1.8"/></svg></div>
+        <div class="ho-face ho-front" id="hoFront">
+          <div class="ho-init" id="hoInit"></div>
+          <div class="ho-label" id="hoLabel">Next team</div>
+          <div class="ho-name" id="hoName"></div>
+        </div>
+      </div>
+    </div>
+    <p class="ho-msg rise"><span id="hoMsgLead">Pass the device to team</span> <b id="hoMsgName"></b></p>
+    <p class="ho-then rise" id="hoThen"></p>
+    <button class="btn primary big rise" id="hoGo">Start my round</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   FYS.501 TERM ALIAS: DECK (edit this block only)
+
+   Add a term:   {t:"Term shown on the card", c:<topic number>, e:"Example explanation shown after a skip."},
+   Optional:     x:["extra","crossed-out","words"]  adds forbidden words on top of the ones
+                 that are taken automatically from the term itself.
+   Topics:       the number c is the position in the cats list below (starting from 0).
+   Lasers quiz:  the last topic (8) is generated from laser_quiz_questions.json of the TG bot.
+   Notation:     follows the lecture notes (sigma, gamma, tau_c, N_c, R_p, I_sat, ...).
+   ===================================================================== */
+const DATA = {
+  cats: [
+    "The laser idea",                      // 0  Ch. 1
+    "Light–matter interaction",            // 1  Ch. 1–2
+    "Pumping & gain media",                // 2  Ch. 1, HW1, DHW5
+    "Properties of laser beams",           // 3  Ch. 1
+    "Broadening, gain & saturation",       // 4  Ch. 2
+    "Matrix optics & Fabry–Pérot",         // 5  Ch. 3
+    "Gaussian beams & resonator modes",    // 6  Ch. 3
+    "Photon lifetime & CW operation",      // 7  Ch. 3–4
+    "Lasers quiz"                          // 8  MrLaser /lasers quiz bank (laser types + concepts)
+  ],
+  terms: [
+
+    /* ---------- 0  The laser idea ---------- */
+    {t:"Optical oscillator",c:0,e:"What a laser is when you compare it to an electronic oscillator: an amplifier whose output is fed back to its own input. It needs something that amplifies, something that feeds back, and an energy supply."},
+    {t:"Gain medium",c:0,e:"The collection of atoms, ions or molecules that amplifies the light. In the lecture model it is a set of two-level systems placed inside the cavity. Also called the active medium."},
+    {t:"Pump",c:0,e:"The energy source that keeps the active medium supplied with excited atoms. It can be a flash lamp, another laser or diode, or an electric discharge."},
+    {t:"Optical resonator",c:0,e:"A set of mirrors that sends the light back through the amplifier again and again. One mirror lets a little light out, and the geometry shapes the spatial and spectral properties of the beam."},
+    {t:"Optical feedback",c:0,e:"Returning part of the amplified light to the start of the amplifier so that it passes through the medium again. Without it you only have a single-pass amplifier."},
+    {t:"Population inversion",c:0,e:"More atoms in the upper level than in the lower one, N₂ > N₁ (or N₂ > (g₂/g₁)N₁ with degeneracy). Required for net amplification and impossible in thermal equilibrium."},
+    {t:"Thermal equilibrium",c:0,e:"The state in which the upper level is always less populated than the lower one, N₂ < (g₂/g₁)N₁. Light is absorbed rather than amplified, so the pump has to push the medium away from it."},
+    {t:"Laser condition",c:0,e:"Gain over one round trip must at least compensate the losses. In the lecture notation: σ(N₂ − N₁)ℓ ≥ γ, with ℓ the length of the active medium and γ the logarithmic loss."},
+    {t:"Logarithmic loss",c:0,e:"All the losses of one pass written as an exponent: (1 − L_i)²ρ₁ρ₂ = e^(−2γ). Different sources of loss then simply add up, and mirror transmission and internal losses each contribute."},
+    {t:"Laser threshold",c:0,e:"The pumping level at which gain just balances loss. Above it, oscillation can start from a single spontaneously emitted photon. Below it there is no laser beam."},
+    {t:"Output coupler",c:0,e:"The partially transmitting mirror (M₂ in the lecture figure) through which the beam leaves the cavity. Its transmission is a loss for the cavity, but a useful one."},
+    {t:"Internal losses",c:0,e:"Per-pass losses L_i from scattering and absorption inside the active medium and the other elements. They are not the useful loss through the output mirror."},
+    {t:"Light amplification",c:0,e:"A beam with photon flux F in a medium with N₂ > N₁ grows exponentially with distance, because stimulated emission beats absorption. The growth rate per unit length is the gain coefficient."},
+
+    /* ---------- 1  Light–matter interaction ---------- */
+    {t:"Two-level system",c:1,e:"The simplest model of an atom: a lower state |g⟩ and an upper state |e⟩ separated by the energy ħω₀. The atoms, ions or molecules of the gain medium are modelled as a collection of these."},
+    {t:"Semiclassical model",c:1,e:"The atom is treated with quantum mechanics, but the light is a classical plane wave E(t) = E₀e^(−iωt). It is the framework used to derive the absorption and emission rates."},
+    {t:"Resonance",c:1,e:"The light frequency ω is close to the transition frequency ω₀ = (E₂ − E₁)/ħ. Only then does the field strongly drive the atom between its two states."},
+    {t:"Dipole approximation",c:1,e:"The wavelength is much larger than the atom, so the field is uniform over it. The interaction is then simply the dipole energy of the electrons in the field, −e r·E."},
+    {t:"Rotating wave approximation",c:1,e:"Near resonance, drop the terms that oscillate at roughly twice the optical frequency and keep only the slowly varying ones. It makes the two-level equations solvable."},
+    {t:"Fermi’s golden rule",c:1,e:"The transition rate caused by a weak perturbation is proportional to the squared matrix element and to the density of final states. It is how absorption and emission rates are obtained."},
+    {t:"Spontaneous emission",c:1,e:"An excited atom drops to the lower level and emits a photon all by itself, in a random direction and with a random phase. Its rate does not depend on the light intensity."},
+    {t:"Radiative lifetime",c:1,e:"The average time an excited atom waits before it emits a photon spontaneously. It is the inverse of the Einstein A coefficient, 1/A₂₁."},
+    {t:"Nonradiative decay",c:1,e:"The excited atom gives its energy away as heat, through collisions or lattice vibrations, instead of a photon. It adds to the total decay rate: 1/τ = 1/τ_sp + 1/τ_nr."},
+    {t:"Stimulated emission",c:1,e:"An incoming photon makes an excited atom emit a twin: same frequency, direction, phase and polarization. The rate is W₂₁ = σ₂₁F, where F is the photon flux."},
+    {t:"Absorption",c:1,e:"A photon disappears and an atom jumps from the lower to the upper state. The rate is W₁₂ = σ₁₂F, which is exactly the same form as for stimulated emission."},
+    {t:"Photon flux",c:1,e:"The number of photons crossing a unit area per unit time, F = I/ħω. Multiplied by a cross-section, it gives a transition rate."},
+    {t:"Cross-section",c:1,e:"An effective area that one atom presents to the light for a given transition, measured in m². The rate of absorption or stimulated emission of one atom is W = σF."},
+    {t:"Degeneracy",c:1,e:"When several quantum states share the same energy, the numbers g₁ and g₂ count them. It leads to g₁σ₁₂ = g₂σ₂₁ and changes the condition for inversion."},
+    {t:"Einstein A and B coefficients",c:1,e:"A is the rate of spontaneous emission, while B describes how fast the field drives absorption and stimulated emission. The A coefficient is the inverse of the radiative lifetime."},
+
+    /* ---------- 2  Pumping & gain media ---------- */
+    {t:"Three-level system",c:2,e:"The pump lifts atoms to a band, they relax fast to the upper laser level, and the laser transition ends on the ground state itself. More than half of all atoms must be lifted up to get inversion. Ruby is the classic case."},
+    {t:"Four-level system",c:2,e:"The lower laser level lies well above the ground state and empties quickly, so it is practically always empty. Inversion needs very little pumping, which is why it is the model for Chapter 4."},
+    {t:"Pump band",c:2,e:"A broad group of closely spaced levels that soaks up pump light efficiently. Atoms in it relax quickly and non-radiatively down to the upper laser level."},
+    {t:"Metastable level",c:2,e:"A long-lived upper laser level where atoms pile up because they decay slowly. In Nd:YAG its lifetime is about 230 µs, which makes storing the inversion easy."},
+    {t:"Pump rate",c:2,e:"R_p: the number of atoms per unit volume lifted into the upper laser level per second. In Chapter 4 it is treated as a constant, R_p = W_p N_g."},
+    {t:"Optical pumping",c:2,e:"Light from a flash lamp, an arc lamp or another laser is absorbed by the medium. Used for solid-state lasers and fiber amplifiers."},
+    {t:"Electrical pumping",c:2,e:"A current drives the excitation: an electric discharge through a gas, or charge carriers injected into a semiconductor."},
+    {t:"Quantum defect",c:2,e:"The energy difference between a pump photon and a laser photon, for example 1 − λ_p/λ_L in wavelength terms. That fraction ends up as heat, which limits the efficiency and the power scaling."},
+    {t:"Branching ratio",c:2,e:"The fraction β of the spontaneous decay of the upper level that goes into the laser transition, instead of into other lower levels."},
+    {t:"Lower-level lifetime",c:2,e:"The lifetime τ₁ of the lower laser level. It has to be much shorter than the upper-level lifetime so that N₁/N₂ stays small and the inversion survives."},
+    {t:"Erbium-doped fiber amplifier",c:2,e:"An optical fiber doped with Er³⁺ ions, pumped by a diode near 980 or 1480 nm, that amplifies telecom light around 1550 nm without converting it to an electrical signal. Abbreviated EDFA."},
+    {t:"Quasi-three-level system",c:2,e:"The lower laser level is a sublevel of the ground-state manifold, so it is partly populated at room temperature. Erbium at 1550 nm behaves like this, and the pump must first bleach the absorption."},
+    {t:"Amplified spontaneous emission",c:2,e:"Spontaneously emitted photons that get amplified while they travel through the gain medium. They steal gain from the signal and are the main source of noise in an optical amplifier. Abbreviated ASE."},
+    {t:"Noise figure",c:2,e:"A measure of how much an amplifier worsens the signal-to-noise ratio of the light passing through it. In an EDFA it is mainly set by the amplified spontaneous emission."},
+
+    /* ---------- 3  Properties of laser beams ---------- */
+    {t:"Monochromaticity",c:3,e:"How narrow the frequency spectrum of the light is. A laser line is extremely narrow compared with its center frequency."},
+    {t:"Temporal coherence",c:3,e:"The phase of the field at a point is predictable from its value a short time earlier. It is kept only over a finite coherence time and is tied to how monochromatic the light is."},
+    {t:"Coherence time",c:3,e:"The time interval τ_c over which the phase of the wave stays predictable. Roughly the inverse of the bandwidth of the light."},
+    {t:"Coherence length",c:3,e:"The distance light travels during the coherence time, l_c = cτ_c. It sets the largest path difference that still gives clear interference fringes."},
+    {t:"Spatial coherence",c:3,e:"The fields at two different points of the same wavefront keep a fixed phase relation. Perfect spatial coherence holds only for points inside a limited area."},
+    {t:"Coherence area",c:3,e:"The patch of the wavefront within which the phase relation holds. For a good laser it covers the entire beam cross-section."},
+    {t:"Directionality",c:3,e:"The light leaves in a narrow cone instead of in all directions. The spreading is limited only by diffraction at the output aperture."},
+    {t:"Beam divergence",c:3,e:"The angle by which a beam spreads as it travels. A beam of diameter D spreads by roughly λ/D, and a Gaussian beam by θ = λ/(πw₀) as a half-angle."},
+    {t:"Diffraction-limited beam",c:3,e:"A beam that spreads as little as the wave nature of light allows for its size. It requires perfect spatial coherence across the beam."},
+    {t:"Brightness",c:3,e:"Power per unit area and per unit solid angle, B = P/(SΩ). A laser beats a lamp by many orders of magnitude, not because of power, but because of its tiny divergence."},
+    {t:"Étendue",c:3,e:"The product of a beam’s area and its solid angle. Passive optics cannot reduce it, so it limits how much power can be squeezed into a small, parallel beam."},
+
+    /* ---------- 4  Broadening, gain & saturation ---------- */
+    {t:"Absorption coefficient",c:4,e:"α(ω) = σ(ω)(N₁ − N₂): the fraction of photons absorbed per unit length. The intensity then decays as e^(−αz)."},
+    {t:"Gain coefficient",c:4,e:"g(ω) = σ(ω)(N₂ − N₁), which is positive when there is inversion. The intensity then grows as e^(gz)."},
+    {t:"Beer–Lambert law",c:4,e:"Intensity falls exponentially when light goes through an absorbing medium, I(z) = I₀e^(−αz). With inversion the sign flips and the light grows instead."},
+    {t:"Lineshape function",c:4,e:"The normalized function g(ω − ω₀) that describes how the strength of a transition is spread over frequency around its center. The medium’s cross-section follows this shape."},
+    {t:"Linewidth (FWHM)",c:4,e:"The width of a spectral line, measured between the two points where it has dropped to half of its peak value."},
+    {t:"Lorentzian lineshape",c:4,e:"A bell shape with slowly decaying wings. It is the Fourier transform of an exponentially decaying oscillation and results from all homogeneous mechanisms."},
+    {t:"Homogeneous broadening",c:4,e:"Every atom in the medium has the same widened line, so all of them respond to the light in the same way. Caused by finite lifetimes and collisions, with a Lorentzian shape."},
+    {t:"Natural linewidth",c:4,e:"The minimum width of a transition, set by the finite lifetime of the excited state: about 1/τ_sp, with 1/τ_nr added if there is nonradiative decay."},
+    {t:"Collision broadening",c:4,e:"Collisions in a gas, or lattice vibrations in a solid, randomly interrupt the phase of the oscillating atom after a mean time τ_coll. The shorter this time, the wider the Lorentzian line."},
+    {t:"Inhomogeneous broadening",c:4,e:"Different atoms have different center frequencies, for example because of their velocities in a gas or local fields in a solid. The line of the medium is a sum of many narrow lines."},
+    {t:"Doppler broadening",c:4,e:"Atoms in a gas move with different velocities, so each one sees the light shifted in frequency. The result is a Gaussian line whose width grows with temperature."},
+    {t:"Gaussian lineshape",c:4,e:"A bell shape with fast-decaying tails, as produced by Doppler and other inhomogeneous broadening. Compare with the long wings of the Lorentzian."},
+    {t:"Voigt profile",c:4,e:"The convolution of a Lorentzian and a Gaussian. It is needed when homogeneous and Doppler broadening are of comparable size."},
+    {t:"Saturation intensity",c:4,e:"The intensity at which the absorption of a medium has dropped to half, α = α₀/(1 + I/I_sat). For gain the form is the same, but the definition differs by a factor of 2."},
+    {t:"Gain saturation",c:4,e:"Strong light depletes the upper level through stimulated emission, so the inversion shrinks and the gain falls to g₀/(1 + I/I_sat)."},
+    {t:"Unsaturated gain",c:4,e:"g₀: the gain coefficient for very weak light, I → 0. It is the reference value in the saturation formulas."},
+    {t:"Spectral hole burning",c:4,e:"In an inhomogeneously broadened medium a strong narrow-band beam saturates only the atoms that are resonant with it. This leaves a narrow dip in the absorption or gain profile."},
+
+    /* ---------- 5  Matrix optics & Fabry–Pérot ---------- */
+    {t:"Paraxial approximation",c:5,e:"Rays stay close to the optical axis and make small angles with it, so that sin θ ≈ θ. Everything becomes linear and can be written with matrices."},
+    {t:"ABCD matrix",c:5,e:"A 2×2 matrix that maps the position and angle of a ray at the input of an optical system to those at its output. Cascaded elements are handled by multiplying their matrices."},
+    {t:"Propagation matrix",c:5,e:"A ray travels straight for a distance L: its position changes by L times its angle, and the angle stays the same. The matrix is (1 L; 0 1)."},
+    {t:"Thin lens",c:5,e:"It changes the angle of a ray in proportion to the distance from the axis and leaves the position unchanged. Its matrix has −1/f in the lower left corner."},
+    {t:"Spherical mirror",c:5,e:"Acts like a lens with focal length f = R/2, where R is the radius of curvature. This lets a cavity be unfolded into a sequence of lenses."},
+    {t:"Determinant of the ABCD matrix",c:5,e:"AD − BC equals 1 when the input and output media have the same refractive index (n₁/n₂ in general). A quick check of a calculated matrix."},
+    {t:"Round-trip matrix",c:5,e:"The ABCD matrix for one full trip through a resonator and back to the starting plane. Its elements decide whether rays stay confined."},
+    {t:"Stability condition",c:5,e:"Rays stay inside the resonator after many round trips if −1 < (A + D)/2 < 1. In terms of the g parameters this is 0 < g₁g₂ < 1."},
+    {t:"g parameters",c:5,e:"g₁,₂ = 1 − L/R₁,₂: the cavity length compared with the radii of curvature of the mirrors. Drawing g₁ against g₂ gives the stability diagram."},
+    {t:"Stability diagram",c:5,e:"The (g₁, g₂) plane, where the stable region lies between the axes and the curve g₁g₂ = 1. The confocal, concentric and plane-parallel cavities sit at its edges."},
+    {t:"Fabry–Pérot interferometer",c:5,e:"Two parallel mirrors where the transmission shows sharp peaks at the frequencies for which the waves interfere constructively. Used in spectroscopy and also the simplest laser cavity."},
+    {t:"Free spectral range",c:5,e:"The frequency spacing between neighboring transmission peaks. For normal incidence it is Δν = c/(2nd), with d the mirror spacing."},
+    {t:"Finesse",c:5,e:"The ratio of the free spectral range to the width of a transmission peak. It depends only on the mirror reflectivities: higher reflectivity gives sharper peaks and better energy storage."},
+    {t:"Ring resonator",c:5,e:"Light travels around a closed loop of mirrors instead of bouncing back and forth, so the waves can run in one or both directions."},
+    {t:"Concentric resonator",c:5,e:"Two spherical mirrors whose centers of curvature coincide in the middle of the cavity, L = R₁ + R₂. It sits at the edge of the stability region."},
+    {t:"Confocal resonator",c:5,e:"Two spherical mirrors whose focal points coincide, so the mirror spacing equals the radius of curvature, L = R. Here g₁ = g₂ = 0."},
+    {t:"Ring-laser gyroscope",c:5,e:"Two beams circulate in opposite directions in a closed cavity. Rotation of the cavity shifts their frequencies by different amounts, and the difference tells the rotation rate. Used in navigation."},
+    {t:"Brewster plate",c:5,e:"A plate tilted at Brewster’s angle, so that p-polarized light passes without any reflection loss. In a folded cavity it can compensate the astigmatism of the tilted mirror."},
+    {t:"Astigmatism",c:5,e:"A mirror used at an oblique angle focuses differently in the plane of incidence and perpendicular to it. The beam then gets different waists along x and y."},
+    {t:"Folded cavity",c:5,e:"A resonator with mirrors that bend the path, like a V or a Z. With ABCD matrices it can be reduced to an equivalent two-mirror cavity, so the familiar formulas apply."},
+
+    /* ---------- 6  Gaussian beams & resonator modes ---------- */
+    {t:"Longitudinal modes",c:6,e:"Standing waves along the axis of the cavity, one for each whole number of half-wavelengths that fit into the length L. Neighbors are separated by the free spectral range, c/2L."},
+    {t:"Transverse modes",c:6,e:"Different intensity patterns across the beam cross-section that the resonator supports, labeled with two integers."},
+    {t:"Eigenmode of a resonator",c:6,e:"A field pattern that reproduces itself after one round trip, apart from a loss factor. The modes of a resonator are exactly these self-consistent solutions."},
+    {t:"Helmholtz equation",c:6,e:"The wave equation for a single frequency, ∇²E + k²E = 0. In the paraxial approximation its solutions include Gaussian beams."},
+    {t:"Gaussian beam",c:6,e:"A beam whose transverse intensity profile is a Gaussian at every point along its path. It is the lowest-order mode of a stable resonator."},
+    {t:"Beam waist",c:6,e:"The narrowest point of a beam, with radius w₀, where the wavefront is flat."},
+    {t:"Spot size",c:6,e:"w(z): the radius at which the field has fallen to 1/e of its central value. It grows as w(z) = w₀√(1 + (z/z_R)²)."},
+    {t:"Rayleigh range",c:6,e:"The distance z_R = πw₀²/λ from the waist over which the beam area doubles, w(z_R) = √2 w₀. It marks the transition between near field and far field."},
+    {t:"Complex beam parameter",c:6,e:"q(z) = z + iz_R: a single complex number that holds both the size and the wavefront curvature of a Gaussian beam."},
+    {t:"ABCD law for Gaussian beams",c:6,e:"A beam going through a system with matrix ABCD changes as q′ = (Aq + B)/(Cq + D). Demanding q′ = q after a round trip gives the mode of the cavity."},
+    {t:"Gouy phase",c:6,e:"The extra phase ζ(z) = arctan(z/z_R) that a Gaussian beam collects on its way through a focus, on top of the ordinary plane-wave phase."},
+    {t:"Hermite–Gaussian modes",c:6,e:"Transverse modes of a resonator with rectangular symmetry: a Gaussian multiplied by Hermite polynomials, labeled TEM_mn."},
+    {t:"Laguerre–Gaussian modes",c:6,e:"Transverse modes of a resonator with cylindrical symmetry, a Gaussian times Laguerre polynomials. They show up as rings and donut shapes."},
+    {t:"Fundamental mode",c:6,e:"TEM₀₀: a single Gaussian spot with no nodes. It is the usual wanted output, with the best beam quality."},
+    {t:"Wavefront curvature",c:6,e:"The radius of curvature R(z) of the surfaces of constant phase in a beam. The wavefront is flat at the waist and most strongly curved about one Rayleigh range away."},
+
+    /* ---------- 7  Photon lifetime & CW operation ---------- */
+    {t:"Photon lifetime",c:7,e:"τ_c: the average time a photon survives in the cavity before it leaves or is lost. The photon number decays as e^(−t/τ_c), and τ_c = L_e/(cγ)."},
+    {t:"Cavity Q factor",c:7,e:"Q = ω₀τ_c. A high Q means the energy is stored for many optical cycles, so the losses are low and the cavity linewidth 1/τ_c is narrow."},
+    {t:"Effective cavity length",c:7,e:"L_e = L + (n − 1)ℓ: the optical length of the resonator as seen by a photon, when a medium of length ℓ and refractive index n is inside it."},
+    {t:"Rate equations",c:7,e:"Two coupled equations for the population N₂ of the upper level and the number of photons in the cavity. The pump, stimulated emission, spontaneous decay and cavity loss balance each other."},
+    {t:"Space-independent model",c:7,e:"The simplifications of Chapter 4: a single mode, a constant mode profile, a homogeneous Lorentzian line, and no dependence on the position inside the medium."},
+    {t:"Mode volume",c:7,e:"V_a: the volume that the field fills inside the active medium, with beam area A_b = V_a/ℓ. It sets how many photons correspond to a given intensity."},
+    {t:"Critical inversion",c:7,e:"N_c = γ/(σℓ): the smallest inversion density at which the photon number starts to grow. Sometimes called the threshold inversion."},
+    {t:"Critical pumping rate",c:7,e:"R_cp = N_c/τ: the pump rate that holds the inversion at N_c against spontaneous decay. It is lower for smaller losses, a larger cross-section and a longer medium."},
+    {t:"Gain clamping",c:7,e:"Above threshold the inversion stays fixed at N_c however hard you pump. Extra pump power goes into more photons, and gain equals loss in the steady state."},
+    {t:"Steady-state photon number",c:7,e:"Above threshold it grows linearly with the pump rate: the number of photons is V_aτ_c(R_p − R_cp). Below threshold it is zero."},
+    {t:"Continuous-wave operation",c:7,e:"The laser has reached equilibrium, so the emitted intensity no longer changes with time. The opposite of pulsed operation."},
+    {t:"Output power",c:7,e:"The photons that leave through the output mirror on each round trip, times ħω₀, divided by the round-trip time 2L_e/c. Above threshold it grows in proportion to (P/P_th − 1)."},
+    {t:"Intracavity power",c:7,e:"The power circulating inside the cavity, far larger than what escapes. In the Nd:YAG example it is A_bI_s ≈ 0.18 W at P = 2P_th, while the output is only about 1 mW."},
+    {t:"Threshold pump power",c:7,e:"P_th: the pump power that corresponds to the critical pumping rate, so that R_p/R_cp = P/P_th."},
+    {t:"Conversion efficiency",c:7,e:"η_s = dP_out/dP: how much extra output power you get for extra pump power above threshold. About 5% for flash-lamp pumping and 30–50% or more for diode pumping."},
+    {t:"Optimum output coupling",c:7,e:"The mirror transmission that maximizes the output power. Too little and almost nothing leaves, too much and the laser barely oscillates. Found by maximizing P_out over γ₂ with everything else fixed."},
+    {t:"Minimum critical pump rate",c:7,e:"The lowest possible critical pump rate, reached in the limit where the output mirror transmission is zero, so that only the other losses remain. The reference for optimizing the output coupler."},
+
+    /* ---------- 8  Lasers quiz (from the MrLaser /lasers quiz bank in Laser_physics_bot) ---------- */
+    /* 8a  the 13 laser types, one card each; x = extra crossed-out words (names of the medium) */
+    {t:"Ti:sapphire laser",c:8,x:["titanium","Ti:Sapph"],e:"Vibronic four-level laser (Ti³⁺: ²E → ²T₂) with an extremely broad gain band, tunable from about 650 to 1100 nm. Because the upper-state lifetime is only ~3 µs it is pumped by green lasers or blue–green diodes, not flashlamps. Kerr-lens mode locking gives sub-10 fs pulses, used for ultrafast spectroscopy, frequency combs and CPA systems."},
+    {t:"Nd:YAG laser",c:8,x:["neodymium","yttrium","garnet"],e:"Four-level solid-state laser at 1064 nm (Nd³⁺: ⁴F₃/₂ → ⁴I₁₁/₂), with weaker lines at 946 and 1319 nm. Pumped by flashlamps or ~808 nm diodes. The ~230 µs upper-state lifetime stores energy, so Q-switching gives ~10 ns pulses of mJ–J. Used in materials processing, range-finding and, frequency-doubled to 532 nm, for pumping other lasers."},
+    {t:"Yb:YAG laser",c:8,x:["ytterbium","yttrium","garnet"],e:"Quasi-three-level laser at 1030 nm with only two Yb³⁺ manifolds (²F₅/₂ → ²F₇/₂). The tiny quantum defect (~9%) means little heating, so thin-disk versions reach multi-kW output. Diode-pumped at ~940 nm or the 969 nm zero-phonon line, with an upper-state lifetime of about 1 ms. Mode-locks to a few hundred fs and is the industrial ultrafast workhorse."},
+    {t:"He–Ne laser",c:8,x:["helium","neon","HeNe"],e:"Gas laser pumped by a DC discharge: excited helium hands its energy to neon in resonant collisions. A four-level scheme on the Ne 3s₂ → 2p₄ transition gives the red 632.8 nm line. The gain is low, so only ~0.5–10 mW continuous-wave, but with excellent coherence and beam quality. Used for alignment, interferometry and holography."},
+    {t:"CO₂ laser",c:8,x:["carbon","dioxide"],e:"Molecular gas laser pumped by a discharge: electrons excite N₂, which passes the energy to CO₂ by resonant collisions. The vibrational transition (00°1) → (10°0) gives ~10.6 µm (also ~9.4 µm). Efficiency of 10–20% allows ~10 W up to tens of kW, CW or as TEA or Q-switched pulses. Used for cutting, engraving, soft-tissue surgery and driving EUV sources."},
+    {t:"Alexandrite laser",c:8,x:["chromium","chrysoberyl"],e:"Cr³⁺ vibronic four-level laser (⁴T₂ → ⁴A₂), tunable ~700–820 nm, with 755 nm the medical standard. Flashlamp or red-diode pumped, with a ~260 µs upper-state lifetime that suits long free-running pulses and Q-switching. Delivers ~0.1 J to several J at a few Hz for hair removal, pigment and tattoo treatment, and atmospheric LIDAR."},
+    {t:"Ruby laser",c:8,x:["chromium","694"],e:"The first laser (Maiman, 1960) and the textbook pure three-level system (Cr³⁺: ²E → ⁴A₂): the lower level is the ground state, so more than half of the ions must be excited before any gain exists. Always flashlamp-pumped, with a ~3 ms upper-state lifetime and the R1 line at 694.3 nm. Pulses of ~1 J at low repetition rates, used for holography and plasma diagnostics."},
+    {t:"Er:YAG laser",c:8,x:["erbium","yttrium","garnet"],e:"Emits at 2940 nm, in a strong water absorption peak, which makes it excellent for dental and skin ablation and for tissue surgery. The Er³⁺ transition ⁴I₁₁/₂ → ⁴I₁₃/₂ is self-terminating because the lower level outlives the upper one, and ion–ion cross-relaxation at high doping clears the bottleneck. Flashlamp or ~965–970 nm diode pumped, with pulses from mJ to a few hundred mJ."},
+    {t:"Tm:YAG laser",c:8,x:["thulium","yttrium","garnet"],e:"Quasi-three-level laser at ~2010 nm (Tm³⁺: ³F₄ → ³H₆), pumped by ~785 nm diodes. Two-for-one cross-relaxation lets one pump photon excite two ions, so the quantum defect is only ~20%. The upper-state lifetime is a long ~10 ms. Eye-safe and strongly absorbed by water: urology, soft-tissue surgery, LIDAR and pumping holmium lasers."},
+    {t:"Diode laser",c:8,x:["semiconductor"],e:"Pumped by current injection across a p–n junction: electrons and holes recombine across the direct bandgap, so there are no discrete atomic levels. The wavelength is set by the bandgap and alloy (808 nm for GaAs/AlGaAs, 405 nm for GaN). The carrier lifetime of ~1–3 ns allows direct modulation at GHz rates. Pointers, telecom, optical storage and pumping of solid-state lasers, kW-class as bars and stacks."},
+    {t:"Excimer laser",c:8,x:["ArF","KrF","exciplex"],e:"Pulsed deep-UV gas laser (ArF at 193 nm, KrF at 248 nm). A fast discharge forms excited ArF* or KrF* molecules, which emit and then fall apart because the lower state is repulsive, a nearly perfect four-level system. ns pulses (upper-state lifetime of a few ns) at up to several kHz for deep-UV photolithography, LASIK and micromachining."},
+    {t:"Argon-ion laser",c:8,x:["Ar⁺"],e:"Continuous-wave gas laser on Ar⁺ 4p → 4s transitions, mainly 488.0 and 514.5 nm, with a single line picked by intracavity prisms or etalons. A high-current arc first ionizes the gas and then excites the ions, so the wall-plug efficiency is only ~0.1% and water cooling is needed. Tens of mW to a few W for microscopy, Raman spectroscopy, ophthalmology and, historically, pumping dye and Ti:Sapph lasers."},
+    {t:"Erbium-doped fiber laser",c:8,x:["EDFA","Er³⁺"],e:"Quasi-three-level Er³⁺ gain in silica fiber (⁴I₁₃/₂ → ⁴I₁₅/₂) around 1530–1565 nm, the telecom C-band. Pumped by diodes at 980 nm (low noise) or 1480 nm (in-band, efficient), with a long ~10 ms upper-state lifetime. Works as the amplifier of long-haul telecom links and as a CW or mode-locked fiber laser for frequency combs and marking."},
+
+    /* 8b  concepts from the harder quiz questions and their explanations */
+    {t:"Upper-state lifetime",c:8,e:"How long excited ions stay in the upper laser level, which decides whether the laser can store pump energy. Roughly: ~ns for diode and argon-ion, ~µs for Ti:Sapph, ~230 µs for Nd:YAG, ~1 ms for Yb:YAG, ~3 ms for ruby and ~10 ms for Tm and Er fiber."},
+    {t:"Self-terminating transition",c:8,e:"The lower laser level lives longer than the upper one, so every emitted photon leaves behind an ion that blocks further gain. The Er:YAG line at 2940 nm is the example, and cross-relaxation between neighboring ions at high doping clears the bottleneck."},
+    {t:"Two-for-one cross-relaxation",c:8,e:"Energy transfer between neighboring ions: an excited ion drops down and promotes a ground-state neighbor, so one absorbed pump photon yields two excited ions. In Tm:YAG the quantum efficiency approaches 200% and the quantum defect is only ~20%. It needs a few percent doping so that the ions sit close together."},
+    {t:"Repulsive lower laser level",c:8,e:"The lower level is an unbound molecular state that falls apart within about a picosecond, so it can never fill up. Excimer molecules like ArF* therefore have to be formed again from Ar and F₂ in the discharge for every single pulse."},
+    {t:"Spatial hole burning",c:8,e:"In a standing-wave cavity the intensity nodes leave unsaturated gain, so neighboring longitudinal modes can also reach threshold. A unidirectional ring cavity avoids it because a travelling wave has no nodes."},
+    {t:"Optical diode",c:8,e:"An element in a ring laser that lets light circulate in only one direction, so the field is a travelling wave and not a standing wave. Used in single-frequency Ti:Sapph lasers to avoid spatial hole burning."},
+    {t:"Intracavity etalon",c:8,e:"A thin or thick Fabry–Pérot plate inside the cavity that works as a narrow filter. In a single-frequency Ti:Sapph laser a birefringent filter, a thin etalon and a thick etalon select ever narrower windows of the ~100 THz gain until one cavity mode remains."},
+    {t:"Single-frequency laser",c:8,e:"A laser that oscillates on one longitudinal mode, with a linewidth of about 1 MHz or less. At 780 nm that is narrower than the ~6 MHz natural linewidth of the rubidium D2 line, so it can be used for laser cooling, spectroscopy and atomic clocks."},
+    {t:"Q-switching",c:8,e:"Keep the cavity losses high while the pump stores energy in a long-lived upper level, then switch the losses low so that the stored energy leaves as one short giant pulse. In Nd:YAG it gives ~10 ns pulses of mJ–J, and it is impossible with ns-lifetime media like diodes."},
+    {t:"Mode locking",c:8,e:"Locking many longitudinal modes in phase so that the laser emits a train of ultrashort pulses. The shortest pulse is set by the gain bandwidth: ~0.6 nm in Nd:YAG gives ps, ~9 nm in Yb:YAG a few hundred fs, and Ti:Sapph supports sub-10 fs."},
+    {t:"Kerr-lens mode locking",c:8,e:"The intensity-dependent refractive index of the gain crystal acts like a lens that favors pulses over continuous-wave light. It is how Ti:Sapph oscillators reach sub-10 fs pulses."},
+    {t:"Gain bandwidth",c:8,e:"The range of frequencies over which the medium amplifies. It limits how short a mode-locked pulse can be and how far the laser can be tuned: Ti:Sapph spans roughly 650–1100 nm (~100 THz), while Nd:YAG has only ~0.6 nm."},
+    {t:"Chirped-pulse amplification",c:8,e:"Stretch an ultrashort pulse in time, amplify it, then compress it again, so the amplifier is not damaged by the peak power. Ti:Sapph systems reach mJ–J pulses with TW–PW peak power this way. Abbreviated CPA."},
+    {t:"Optical frequency comb",c:8,e:"The spectrum of a mode-locked laser: a large number of evenly spaced lines that serve as a ruler for precision metrology. Made with Ti:Sapph and Er-doped fiber lasers."},
+    {t:"Vibronic transition",c:8,e:"A laser transition in which the electronic states are coupled to lattice vibrations. Fast phonon relaxation empties the lower level, giving a four-level scheme and a very broad gain band, as in Ti:Sapph and alexandrite."},
+    {t:"Zero-phonon line",c:8,e:"A sharp absorption line in which no lattice vibration takes part. Pumping Yb:YAG on the 969 nm line lowers the heat load compared with the broad ~940 nm band."},
+    {t:"Pump absorption band",c:8,e:"The range of wavelengths in which the gain medium absorbs the pump light. It is broad in Ti:Sapph (~400–600 nm) and ruby, but narrow in Yb:YAG near 940 nm, which wastes lamp light and is why diodes are used."},
+    {t:"In-band pumping",c:8,e:"Pumping straight into the upper laser manifold, just below the laser wavelength, so the quantum defect is small and less pump energy turns into heat. Er-doped fiber pumped at 1480 nm is the example, used in high-power booster stages."},
+    {t:"Indirect pumping",c:8,e:"Pumping through a higher level that decays quickly into the upper laser level. Er-doped fiber at 980 nm works like this and avoids exciting ions that would reabsorb the signal, which gives the best noise figure for preamplifiers."},
+    {t:"Resonant collisional energy transfer",c:8,e:"An excited atom or molecule gives its energy to a collision partner whose level matches closely. Helium passes it to neon in a HeNe laser, and nitrogen to CO₂ in a CO₂ laser."},
+    {t:"Arc discharge",c:8,e:"A high-current electrical discharge in a gas. In the argon-ion laser it first ionizes the gas and then excites the ions, which takes far more electrical power than the neutral-gas discharge of a HeNe laser."},
+    {t:"Wall-plug efficiency",c:8,e:"Optical output power divided by the electrical power drawn from the mains. It is only about 0.1% for the argon-ion laser, while a CO₂ laser reaches 10–20%."},
+    {t:"TEA laser",c:8,e:"A pulsed CO₂ laser in which the discharge is applied across the gas flow at atmospheric pressure. It produces short, high-energy pulses. The letters stand for transversely excited atmospheric."},
+    {t:"Thin-disk laser",c:8,e:"The gain medium is a thin disk cooled through its back face, which keeps the heating low. With Yb:YAG it reaches multi-kW output."},
+    {t:"Current injection",c:8,e:"Pumping by forward current through a p–n junction, which pushes electrons and holes into the active region. No separate pump source is needed, as in a diode laser."},
+    {t:"Direct bandgap semiconductor",c:8,e:"A material in which electrons and holes recombine radiatively across the gap. Inversion forms between the conduction and valence bands and not between atomic levels. GaAs/AlGaAs is the classic example for diode lasers."},
+    {t:"Direct modulation",c:8,e:"Switching the laser output on and off by changing the drive current alone. It works up to GHz rates for diode lasers because the carrier lifetime is only ~1–3 ns, and it is the basis of fiber-optic data transmission."},
+    {t:"Second-harmonic generation",c:8,e:"A nonlinear crystal merges two photons of frequency ω into one photon of 2ω. Doubling the 1064 nm light of Nd:YAG gives green 532 nm, a classic pump for Ti:Sapph."},
+    {t:"Water absorption peak",c:8,e:"A wavelength, like 2940 nm, that water absorbs very strongly, so the light is taken up in a thin layer of tissue. This is why Er:YAG lasers ablate skin and teeth so precisely."},
+    {t:"Eye-safe wavelength",c:8,e:"Light that is absorbed before it reaches the retina, so it can be used outdoors at higher energies. The ~2 µm band of Tm lasers is considered eye-safe at typical operating energies, which suits LIDAR."},
+    {t:"EUV light source",c:8,e:"Extreme-ultraviolet source for chip lithography. Pulsed CO₂ laser light hits tin droplets and creates a hot plasma that emits the EUV light."},
+    {t:"Deep-UV photolithography",c:8,e:"Printing chip patterns with 193 nm light from an excimer laser. The short wavelength allows features that visible or near-infrared light cannot resolve."},
+    {t:"Refractive eye surgery",c:8,e:"Reshaping the cornea with ArF 193 nm pulses (PRK, LASIK). The light is absorbed in the outermost layers of the cornea, which gives very precise ablation."},
+    {t:"Holography",c:8,e:"Recording and reconstructing a three-dimensional image from the interference of coherent light. Pulsed ruby lasers made holographic portraits and non-destructive tests, and HeNe lasers are used in teaching demonstrations."},
+    {t:"LIDAR",c:8,e:"Measuring distance by timing a laser pulse on its way to a target and back. Nd:YAG, alexandrite (atmospheric) and eye-safe Tm lasers are used."}
+  ]
+};
+</script>
+<script>
+
+const CAT_COLORS = ['#5b4fd6','#d9752f','#a98510','#1797ab','#2e6fe0','#1e9a5b','#cf4a47','#8a4fd0','#c4459a'];
+const PLAYER_COLORS = ['#2d4fd6','#d9752f','#1797ab','#1e9a5b','#cf4a47','#8a4fd0','#a98510','#c4459a','#4f7a8f','#6b7a1e'];
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MINUS = '\u2212';
+const fmt = n => n > 0 ? '+' + n : n < 0 ? MINUS + Math.abs(n) : '0';
+
+/* lattice pattern for card backs */
+const latticeSVG = `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g stroke='rgba(255,255,255,0.17)' stroke-width='1' fill='none'><circle cx='0' cy='0' r='14'/><circle cx='0' cy='0' r='28'/><circle cx='56' cy='56' r='14'/><circle cx='56' cy='56' r='28'/><circle cx='56' cy='0' r='14'/><circle cx='0' cy='56' r='14'/></g><g fill='rgba(255,255,255,0.34)'><circle cx='0' cy='0' r='2.4'/><circle cx='56' cy='0' r='2.4'/><circle cx='0' cy='56' r='2.4'/><circle cx='56' cy='56' r='2.4'/></g><circle cx='28' cy='28' r='2.8' fill='rgba(255,255,255,0.5)'/></svg>`;
+document.documentElement.style.setProperty('--lattice', `url("data:image/svg+xml,${encodeURIComponent(latticeSVG)}")`);
+
+const S = {
+  mode: 'versus', pcount: 4, pnames: [], coopXp: 0, coopTurns: 0, coopMissed: [],
+  count: 2, names: [], roundLen: 60, roundsEach: 3,
+  /* default topics per mode: Teams compete = only the last topic (Lasers quiz), Play together = every topic except it */
+  activeBy: { versus: new Set([DATA.cats.length - 1]), coop: new Set(DATA.cats.map((_, i) => i).filter(i => i < DATA.cats.length - 1)) },
+  active: null,
+  players: [], deck: [], turn: 0, round: 1,
+  phase: 'setup', running: false, paused: false, busy: false, flying: false,
+  cur: null, streak: 0, endAt: 0, remain: 0, raf: 0, lastTick: -1, delta: 0,
+  log: { got: [], skip: [], left: null, bonus: 0 }, muted: false, sumTimer: 0
+};
+
+/* ---------- audio ---------- */
+let ac;
+function beep(f, d, type = 'sine', v = .1) {
+  if (S.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v;
+    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+$('muteBtn').onclick = e => {
+  S.muted = !S.muted;
+  e.target.textContent = S.muted ? 'Sound off' : 'Sound on';
+  e.target.setAttribute('aria-pressed', S.muted);
+};
+
+/* ---------- screens ---------- */
+function show(id) {
+  ['setup', 'game', 'summary', 'final'].forEach(s => $(s).hidden = s !== id);
+  $('endBtn').hidden = !(id === 'game' || id === 'summary');
+  window.scrollTo(0, 0);
+}
+
+/* ---------- setup ---------- */
+function renderBox(coop) {
+  const box = $(coop ? 'cnames' : 'names'), arr = coop ? S.pnames : S.names;
+  const n = coop ? S.pcount : S.count, lab = coop ? 'Player ' : 'Team ';
+  const typed = [...box.querySelectorAll('input')].map(i => i.value);
+  typed.forEach((v, i) => arr[i] = v);
+  box.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const row = document.createElement('label'); row.className = 'namerow';
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 18; inp.autocomplete = 'off'; inp.placeholder = lab + (i + 1);
+    inp.setAttribute('aria-label', 'Name of ' + lab.toLowerCase() + (i + 1));
+    inp.value = arr[i] || '';
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); const nx = box.querySelectorAll('input')[i + 1]; nx ? nx.focus() : $('startBtn').focus(); }
+    });
+    row.append(dot, inp); box.appendChild(row);
+  }
+  if (coop) { $('cCount').textContent = S.pcount; $('cMinus').disabled = S.pcount <= 2; $('cPlus').disabled = S.pcount >= 12; }
+  else { $('pCount').textContent = S.count; $('pMinus').disabled = S.count <= 2; $('pPlus').disabled = S.count >= 4; }
+}
+function renderNames() { renderBox(false); renderBox(true); }
+$('pMinus').onclick = () => { if (S.count > 2) { S.count--; renderNames(); } };
+$('pPlus').onclick = () => { if (S.count < 4) { S.count++; renderNames(); const ins = $('names').querySelectorAll('input'); ins[ins.length - 1].focus(); } };
+$('cMinus').onclick = () => { if (S.pcount > 2) { S.pcount--; renderNames(); } };
+$('cPlus').onclick = () => { if (S.pcount < 12) { S.pcount++; renderNames(); const ins = $('cnames').querySelectorAll('input'); ins[ins.length - 1].focus(); } };
+
+function seg(el, opts, get, set) {
+  el.innerHTML = '';
+  opts.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.setAttribute('aria-pressed', get() === v);
+    b.onclick = () => { set(v); [...el.children].forEach((c, i) => c.setAttribute('aria-pressed', opts[i][0] === v)); };
+    el.appendChild(b);
+  });
+}
+seg($('segLen'), [[30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s'], [120, '2 min']], () => S.roundLen, v => S.roundLen = v);
+function applyMode() {
+  const coop = S.mode === 'coop';
+  $('teamsPanel').hidden = coop; $('coopPanel').hidden = !coop;
+  $('rulesVs').hidden = coop; $('rulesCoop').hidden = !coop;
+  $('lenLabel').textContent = coop ? 'Time per term' : 'Round length';
+  $('modeHint').textContent = coop
+    ? 'The whole team plays together. One player explains one term at a time, and the seconds left on the clock become XP (1 s = 1 XP).'
+    : 'Teams take turns and compete for the highest score.';
+  $('roundHint').hidden = !coop;
+  $('roundHint').textContent = 'One round: every player explains one term.';
+  $('startBtn').textContent = coop ? 'Start team game' : 'Start game';
+  S.active = S.activeBy[S.mode];
+  [...$('chips').children].forEach((c, i) => c.setAttribute('aria-pressed', S.active.has(i)));
+}
+seg($('segMode'), [['versus', 'Teams compete'], ['coop', 'Play together']], () => S.mode, v => { S.mode = v; applyMode(); });
+seg($('segRounds'), [[1, '1'], [2, '2'], [3, '3'], [5, '5'], [0, '\u221E']], () => S.roundsEach, v => S.roundsEach = v);
+
+DATA.cats.forEach((name, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.setProperty('--c', CAT_COLORS[i]); b.setAttribute('aria-pressed', 'true');
+  const dot = document.createElement('i'); const nk = document.createElement('span'); nk.textContent = DATA.terms.filter(t => t.c === i).length; nk.style.opacity = '.55'; b.append(dot, name, nk);
+  b.onclick = () => {
+    if (S.active.has(i)) { if (S.active.size > 1) S.active.delete(i); } else S.active.add(i);
+    b.setAttribute('aria-pressed', S.active.has(i));
+  };
+  $('chips').appendChild(b);
+});
+
+function startCoop() {
+  const inputs = [...$('cnames').querySelectorAll('input')];
+  S.pnames = inputs.map(i => i.value);
+  S.players = inputs.map((inp, i) => ({ name: inp.value.trim() || 'Player ' + (i + 1), color: PLAYER_COLORS[i % PLAYER_COLORS.length], score: 0, got: 0, skip: 0, turns: 0 }));
+  newGame();
+}
+$('startBtn').onclick = () => {
+  if (S.mode === 'coop') return startCoop();
+  const names = [...$('names').querySelectorAll('input')].map((inp, k) => inp.value.trim() || 'Team ' + (k + 1));
+  S.names = [...$('names').querySelectorAll('input')].map(i => i.value);
+  S.players = names.map((n, i) => ({ name: n, color: PLAYER_COLORS[i], score: 0, got: 0, skip: 0 }));
+  newGame();
+};
+function newGame() {
+  S.players.forEach(p => { p.score = 0; p.got = 0; p.skip = 0; p.turns = 0; });
+  S.coopXp = 0; S.coopTurns = 0; S.coopMissed = [];
+  S.turn = 0; S.round = 1; buildDeck();
+  showHandoff();
+}
+
+/* ---------- deck ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildDeck() { S.deck = shuffle(DATA.terms.filter(t => S.active.has(t.c))); }
+function nextTerm() {
+  if (!S.deck.length) {
+    buildDeck();
+    const n = S.deck.length;
+    if (n > 1 && S.deck[n - 1] === S.cur) [S.deck[n - 1], S.deck[0]] = [S.deck[0], S.deck[n - 1]];
+  }
+  return S.deck.pop();
+}
+function updatePile() {
+  const n = S.deck.length;
+  document.querySelectorAll('.pile').forEach((el, i) => { const layer = 3 - i; el.style.opacity = n >= layer ? 1 : 0; });
+}
+
+/* ---------- card ---------- */
+const STOP = new Set(['of', 'the', 'an', 'and', 'to', 'in', 'for', 'on']);
+function tabooWords(term) {
+  const seen = new Set();
+  return term.replace(/[()/]/g, ' ').split(/[\s–—\-]+/)
+    .map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’]+$/gu, ''))
+    .filter(w => w.length > 2 && !STOP.has(w.toLowerCase()) && !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()));
+}
+function fillCard(t) {
+  $('front').style.setProperty('--cc', CAT_COLORS[t.c]);
+  $('cat').textContent = DATA.cats[t.c];
+  const te = $('term'); te.textContent = t.t; te.classList.toggle('long', t.t.length > 26);
+  const tb = $('taboo'); tb.innerHTML = '';
+  const seenW = new Set(), words = tabooWords(t.t).concat(t.x || []).filter(w => !seenW.has(w.toLowerCase()) && seenW.add(w.toLowerCase()));
+  if (words.length) {
+    const lab = document.createElement('div'); lab.textContent = "Don't say";
+    const wrap = document.createElement('div');
+    words.forEach(w => { const s = document.createElement('span'); s.textContent = w; wrap.appendChild(s); });
+    tb.append(lab, wrap);
+  }
+}
+const T = (x, y, z, ry, s) => `translate(${x},${y}) rotateZ(${z}deg) rotateY(${ry}deg) scale(${s})`;
+const DOWN = T('0px', '0px', 0, 0, 1);
+const UP = T('0px', '-6px', 0, 180, 1);
+const MS = reduced ? { draw: 180, fly: 140 } : { draw: 640, fly: 330 };
+
+function dealNext(cb) {
+  const c = $('card');
+  const t = nextTerm(); S.cur = t; fillCard(t);
+  S.busy = true; c.style.opacity = '1'; c.classList.remove('tap');
+  const a = c.animate([
+    { transform: DOWN },
+    { transform: T('0px', '-46px', -3, 0, 1.04), offset: .36 },
+    { transform: UP }
+  ], { duration: MS.draw, easing: 'cubic-bezier(.25,.8,.25,1)' });
+  c.style.transform = UP;
+  beep(392, .05, 'triangle', .05); setTimeout(() => beep(523, .05, 'triangle', .04), MS.draw * .5);
+  updatePile();
+  a.onfinish = () => { S.busy = false; cb && cb(); };
+}
+
+function markCoop(kind) {
+  const p = S.players[S.turn], t = S.cur, st = $('stamp');
+  const left = Math.max(0, (S.endAt - performance.now()) / 1000);
+  cancelAnimationFrame(S.raf);
+  S.running = false; S.phase = 'over';
+  let xp = 0;
+  if (kind === 'got') {
+    xp = Math.ceil(left);
+    p.got++; S.log.got.push(t);
+    beep(660, .1); setTimeout(() => beep(990, .16), 90); setTimeout(() => beep(1319, .2, 'triangle', .07), 200);
+    st.textContent = 'Guessed!'; st.classList.add('ok');
+    floatDelta(xp);
+    if (!reduced && xp >= S.roundLen * .5) banner('Quick! +' + xp + ' XP');
+  } else {
+    S.log.gaveUp = true; p.skip++; S.coopMissed.push(t);
+    beep(240, .14, 'triangle', .07);
+    st.textContent = 'Gave up';
+  }
+  S.log.left = null;
+  p.turns++; p.score += xp; S.coopXp += xp; S.coopTurns++; S.delta = xp;
+  st.classList.add('show');
+  setRing(left); renderScorebar(); updateControls();
+  S.sumTimer = setTimeout(showSummary, reduced ? 600 : 1500);
+}
+function mark(kind) {
+  if (S.phase !== 'playing' || !S.running || S.paused || S.busy) return;
+  if (S.mode === 'coop') return markCoop(kind);
+  const p = S.players[S.turn], t = S.cur;
+  let gain = 0;
+  if (kind === 'got') {
+    S.streak++;
+    const bonus = S.streak % 5 === 0 ? 2 : S.streak % 3 === 0 ? 1 : 0;
+    gain = 2 + bonus;
+    p.score += gain; p.got++; S.log.got.push(t); S.delta += gain; S.log.bonus += bonus;
+    beep(660, .1); setTimeout(() => beep(990, .16), 90);
+    if (bonus === 2) setTimeout(() => (S.streak % 10 === 0 ? nloFx : lasers)(S.streak, bonus), 250);
+    else if (bonus === 1) setTimeout(() => threeFx(S.streak, bonus), 250);
+  } else { gain = -1; p.score--; p.skip++; S.log.skip.push(t); S.delta--; S.streak = 0; beep(240, .14, 'triangle', .07); }
+  floatDelta(gain); renderScorebar(); renderTurnMeta();
+  S.busy = true; S.flying = true;
+  const c = $('card'), sg = kind === 'got' ? 1 : -1;
+  const a = c.animate([
+    { transform: UP, opacity: 1 },
+    { transform: T(`${sg * 125}%`, '-28px', sg * 16, 180, .95), opacity: 0 }
+  ], { duration: MS.fly, easing: 'cubic-bezier(.5,0,.75,.4)' });
+  c.style.opacity = '0';
+  a.onfinish = () => {
+    S.flying = false; c.style.transform = DOWN;
+    if (S.phase === 'playing') dealNext(); else S.busy = false;
+  };
+}
+function floatDelta(gain) {
+  const d = document.createElement('div');
+  d.className = 'delta ' + (gain > 0 ? 'g' : 's');
+  d.textContent = (gain > 0 ? '+' + gain : MINUS + Math.abs(gain)) + (S.mode === 'coop' ? ' XP' : '');
+  $('stage').appendChild(d); setTimeout(() => d.remove(), 900);
+}
+
+/* ---------- timer ---------- */
+const CIRC = 2 * Math.PI * 44;
+$('bar').style.strokeDasharray = CIRC;
+function setRing(left) {
+  $('bar').style.strokeDashoffset = CIRC * (1 - Math.max(0, left) / S.roundLen);
+  const s = Math.max(0, Math.ceil(left));
+  $('num').textContent = s;
+  if (S.mode === 'coop') { const g = $('gotXp'); if (g) g.textContent = (S.phase === 'playing' && S.running) ? '+' + s + ' XP' : ''; }
+  const r = $('ring');
+  r.classList.toggle('idle', !S.running && S.phase !== 'over');
+  r.classList.toggle('warn', S.running && left <= 20 && left > 10);
+  r.classList.toggle('danger', S.running && left <= 10);
+  r.classList.toggle('paused', S.paused);
+  if (S.running && s !== S.lastTick) { S.lastTick = s; if (s <= 5 && s > 0) beep(880, .08, 'square', .04); }
+}
+function tick() {
+  const left = (S.endAt - performance.now()) / 1000;
+  if (left <= 0) { setRing(0); return timeUp(); }
+  setRing(left); S.raf = requestAnimationFrame(tick);
+}
+function startTimer() {
+  if (S.phase !== 'playing') return;
+  S.running = true; S.lastTick = -1;
+  S.endAt = performance.now() + S.roundLen * 1000;
+  beep(523, .1); updateControls(); tick();
+}
+function togglePause() {
+  if (S.phase !== 'playing' || !S.running) return;
+  if (!S.paused) { S.paused = true; S.remain = (S.endAt - performance.now()) / 1000; cancelAnimationFrame(S.raf); setRing(S.remain); }
+  else { S.paused = false; S.endAt = performance.now() + S.remain * 1000; tick(); }
+  updateControls();
+}
+function timeUp() {
+  cancelAnimationFrame(S.raf);
+  S.phase = 'over';
+  S.log.left = S.flying ? null : S.cur;
+  if (S.mode === 'coop') { S.players[S.turn].turns++; S.coopTurns++; S.delta = 0; S.coopMissed.push(S.cur); }
+  setRing(0); S.running = false;
+  $('stamp').classList.add('show');
+  beep(196, .55, 'sawtooth', .07);
+  try { navigator.vibrate && navigator.vibrate(220); } catch (e) {}
+  updateControls();
+  S.sumTimer = setTimeout(showSummary, reduced ? 700 : 1700);
+}
+
+/* ---------- turn ---------- */
+const ICON_PAUSE = '<svg viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg>';
+function updateControls() {
+  const ph = S.phase;
+  $('drawBtn').hidden = ph !== 'ready';
+  $('actions').hidden = ph === 'ready';
+  const off = ph !== 'playing' || !S.running || S.paused;
+  $('gotBtn').disabled = off; $('skipBtn').disabled = off;
+  const pb = $('pauseBtn');
+  pb.disabled = !(ph === 'playing' && S.running);
+  pb.innerHTML = S.paused ? ICON_PLAY : ICON_PAUSE;
+  pb.setAttribute('aria-label', S.paused ? 'Resume' : 'Pause');
+  $('pauseCover').hidden = !S.paused;
+  $('card').classList.toggle('tap', ph === 'ready');
+}
+function applyTurnUI() {
+  const coop = S.mode === 'coop';
+  $('turnKicker').textContent = coop ? 'Explainer' : 'Team playing';
+  $('xpl').hidden = !coop; $('ring').classList.toggle('coop', coop);
+  $('skipBtn').innerHTML = coop ? 'Give up<span class="pts">0 XP</span>' : 'Skip<span class="pts">&minus;1</span>';
+  $('gotBtn').innerHTML = coop ? 'Guessed<span class="pts" id="gotXp"></span>' : 'Guessed<span class="pts">+2</span>';
+  $('kSkip').textContent = coop ? 'give up' : 'skip';
+  $('drawBtn').textContent = coop ? 'Draw the card' : 'Draw the first card';
+  const st = $('stamp'); st.textContent = "Time's up"; st.classList.remove('ok');
+}
+function roundLabel() { return S.roundsEach ? `Round ${S.round} of ${S.roundsEach}` : `Round ${S.round}`; }
+function renderTurnMeta() {
+  const m = $('turnMeta');
+  m.innerHTML = '';
+  const add = (txt, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; m.appendChild(s); };
+  add(roundLabel());
+  if (S.mode === 'coop') { add(', player ' + (S.turn + 1) + ' of ' + S.players.length); return; }
+  if (S.phase !== 'ready') { add(', '); add(S.log.got.length + ' guessed', 'g'); add(', '); add(S.log.skip.length + ' skipped', 's'); }
+}
+function renderScorebar() {
+  const b = $('scorebar'); b.innerHTML = '';
+  const coop = S.mode === 'coop';
+  $('xpBanner').hidden = !coop;
+  if (coop) {
+    $('xpTotal').textContent = S.coopXp;
+    $('xpSub').textContent = S.coopTurns ? `${S.coopXp} of ${S.coopTurns * S.roundLen} possible` : `up to ${S.roundLen} XP per term`;
+  }
+  S.players.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'pill' + (i === S.turn ? ' on' : ''); d.style.setProperty('--pc', p.color);
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = p.color;
+    const nm = document.createElement('span'); nm.textContent = p.name;
+    const sc = document.createElement('b'); sc.textContent = (p.score < 0 ? MINUS + Math.abs(p.score) : p.score) + (coop ? ' XP' : '');
+    d.append(dot, nm, sc); b.appendChild(d);
+  });
+  const on = b.querySelector('.on');
+  if (on) b.scrollLeft = on.offsetLeft - b.clientWidth / 2 + on.clientWidth / 2;
+}
+function enterTurn() {
+  const p = S.players[S.turn];
+  clearTimeout(S.sumTimer); cancelAnimationFrame(S.raf);
+  Object.assign(S, { phase: 'ready', running: false, paused: false, busy: false, flying: false, delta: 0, cur: null, streak: 0, lastTick: -1 });
+  clearFx();
+  S.log = { got: [], skip: [], left: null, bonus: 0 };
+  $('turnDot').style.background = p.color; $('turnName').textContent = p.name;
+  $('stamp').classList.remove('show');
+  applyTurnUI();
+  const c = $('card'); c.getAnimations().forEach(a => a.cancel()); c.style.transform = DOWN; c.style.opacity = '1';
+  renderScorebar(); renderTurnMeta(); setRing(S.roundLen); updatePile(); updateControls();
+  show('game');
+  $('drawBtn').focus({ preventScroll: true });
+}
+function drawFirst() {
+  if (S.phase !== 'ready') return;
+  S.phase = 'playing'; updateControls(); renderTurnMeta();
+  dealNext(startTimer);
+}
+$('drawBtn').onclick = drawFirst;
+$('card').onclick = () => { if (S.phase === 'ready') drawFirst(); };
+$('gotBtn').onclick = () => mark('got');
+$('skipBtn').onclick = () => mark('skip');
+$('pauseBtn').onclick = togglePause;
+$('pauseCover').onclick = togglePause;
+
+/* ---------- handoff ---------- */
+function showHandoff() {
+  const p = S.players[S.turn];
+  ['setup', 'game', 'summary', 'final'].forEach(s => $(s).hidden = true);
+  $('endBtn').hidden = true;
+  const first = S.turn === 0 && S.round === 1;
+  const coop = S.mode === 'coop';
+  $('hoKicker').textContent = roundLabel() + (coop ? `, player ${S.turn + 1} of ${S.players.length}` : '');
+  $('hoLabel').textContent = coop ? (first ? 'First explainer' : 'Next explainer') : (first ? 'First team up' : 'Next team up');
+  $('hoInit').textContent = ([...p.name][0] || '?').toUpperCase();
+  $('hoName').textContent = p.name;
+  $('hoFront').style.setProperty('--pc', p.color);
+  $('hoMsgName').textContent = p.name; $('hoMsgLead').textContent = coop ? 'Pass the device to' : 'Pass the device to team';
+  const nx = S.players[(S.turn + 1) % S.players.length];
+  $('hoThen').textContent = coop ? `One term for you to explain, the rest of the team guesses. Every second left is worth 1 XP. ${nx.name} is up after you.` : `Choose one explainer. The rest of the team guesses. ${nx.name} is up after you.`;
+  $('hoGo').textContent = `We're ready, start the turn`;
+  const h = $('handoff'); h.hidden = false; h.scrollTop = 0;
+  const card = $('hoCard'); card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  h.querySelectorAll('.rise').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  [330, 392, 494].forEach((f, i) => setTimeout(() => beep(f, .07, 'triangle', .05), 120 + i * 90));
+  setTimeout(() => beep(660, .18, 'sine', .07), reduced ? 100 : 800);
+  setTimeout(() => $('hoGo').focus({ preventScroll: true }), reduced ? 150 : 1100);
+}
+$('hoGo').onclick = () => { $('handoff').hidden = true; enterTurn(); };
+
+/* ---------- summary ---------- */
+function rankPlayers() {
+  const arr = S.players.slice().sort((a, b) => b.score - a.score || b.got - a.got);
+  let rank = 0, prev = null;
+  return arr.map((p, i) => { if (prev === null || p.score !== prev) { rank = i + 1; prev = p.score; } return { p, rank }; });
+}
+function renderBoard(el, opts = {}) {
+  el.innerHTML = '';
+  const cur = S.players[S.turn];
+  (opts.coop ? S.players.map((p, i) => ({ p, rank: i + 1 })) : rankPlayers()).forEach(({ p, rank }) => {
+    const li = document.createElement('li');
+    const mk = (cls, txt) => { const s = document.createElement('span'); s.className = cls; if (txt != null) s.textContent = txt; li.appendChild(s); return s; };
+    mk('rk', rank);
+    mk('dot').style.background = p.color;
+    mk('nm', p.name);
+    if (opts.stats) mk('st', opts.coop ? `${p.got} of ${p.turns} guessed` : `${p.got} guessed, ${p.skip} skipped`);
+    if (opts.delta && p === cur) mk('dl ' + (S.delta > 0 ? 'pos' : S.delta < 0 ? 'neg' : ''), fmt(S.delta) + (opts.coop ? ' XP' : ''));
+    mk('sc', p.score < 0 ? MINUS + Math.abs(p.score) : p.score);
+    el.appendChild(li);
+  });
+}
+function rich(txt) {
+  const esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return esc
+    .replace(/\^\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, '<sup>$1</sup>')
+    .replace(/_([a-z0-9]+|[A-Z])/g, '<sub>$1</sub>');
+}
+function peekNext() {
+  let t = S.turn + 1, r = S.round;
+  if (t >= S.players.length) { t = 0; r++; }
+  return { t, r, end: S.roundsEach > 0 && r > S.roundsEach };
+}
+function exItem(t, tag, cls) {
+  const d = document.createElement('div'); d.className = 'ex'; d.style.setProperty('--cc', CAT_COLORS[t.c]);
+  const head = document.createElement('div'); head.className = 't';
+  const tt = document.createElement('span'); tt.textContent = t.t;
+  const tg = document.createElement('span'); tg.className = 'tg ' + cls; tg.textContent = tag;
+  head.append(tt, tg);
+  const cat = document.createElement('div'); cat.className = 'cat'; cat.textContent = DATA.cats[t.c];
+  const para = document.createElement('p'); para.innerHTML = rich(t.e);
+  d.append(head, cat, para); return d;
+}
+function showSummary() {
+  clearTimeout(S.sumTimer);
+  if (S.phase === 'summary') return;
+  S.phase = 'summary';
+  const coop = S.mode === 'coop';
+  const p = S.players[S.turn];
+  $('sumKicker').textContent = roundLabel();
+  $('sumTitle').textContent = coop ? `${p.name} explained one term` : `${p.name}'s turn`;
+  const n = $('sumNet');
+  if (coop) n.innerHTML = (S.delta > 0 ? '+' : '') + S.delta + '<small>XP</small>'; else n.textContent = fmt(S.delta);
+  n.className = 'net ' + (S.delta > 0 ? 'pos' : S.delta < 0 ? 'neg' : '');
+  $('sumCounts').hidden = coop; $('coopCounts').hidden = !coop;
+  $('coopTotal').textContent = S.coopXp; $('coopPossible').textContent = S.coopTurns * S.roundLen;
+  $('sumBonusWrap').hidden = coop || !S.log.bonus; $('sumBonus').textContent = '+' + S.log.bonus;
+  $('sumGot').textContent = S.log.got.length; $('sumSkip').textContent = S.log.skip.length;
+
+  const ex = $('sumExplain'); ex.innerHTML = '';
+  if (coop) {
+    $('sumExplainH').textContent = 'The term to remember';
+    const guessed = S.log.got.length > 0;
+    ex.appendChild(exItem(S.cur, guessed ? 'Guessed' : S.log.gaveUp ? 'Gave up' : 'Time ran out', guessed ? 'ok' : S.log.gaveUp ? '' : 'left'));
+  } else {
+    $('sumExplainH').textContent = 'How these could have been explained';
+    const items = S.log.skip.map(t => ({ t, tag: 'Skipped', cls: '' }));
+    if (S.log.left) items.push({ t: S.log.left, tag: 'Time ran out', cls: 'left' });
+    if (!items.length) {
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'Nothing was skipped this round. Every card on screen was guessed.';
+      ex.appendChild(e);
+    }
+    items.forEach(({ t, tag, cls }) => ex.appendChild(exItem(t, tag, cls)));
+  }
+
+  const gl = $('sumGotList'); gl.innerHTML = '';
+  $('sumGotWrap').hidden = coop || !S.log.got.length;
+  S.log.got.forEach(t => { const s = document.createElement('span'); s.textContent = t.t; gl.appendChild(s); });
+
+  $('sumBoardH').textContent = coop ? 'XP per player' : 'Scores';
+  renderBoard($('sumBoard'), coop ? { delta: true, coop: true } : { delta: true });
+  renderScorebar();
+  const nx = peekNext();
+  $('nextBtn').textContent = nx.end ? 'See final results' : coop ? `Next explainer: ${S.players[nx.t].name}` : `Pass to ${S.players[nx.t].name}`;
+  show('summary');
+}
+$('nextBtn').onclick = () => {
+  const nx = peekNext();
+  S.turn = nx.t; S.round = nx.r;
+  if (nx.end) showFinal(); else showHandoff();
+};
+
+/* ---------- final ---------- */
+function showFinal() {
+  clearFx(); clearTimeout(S.sumTimer); cancelAnimationFrame(S.raf);
+  S.phase = 'final'; S.running = false; S.paused = false;
+  $('handoff').hidden = true;
+  const coop = S.mode === 'coop';
+  const pod = $('podium'); pod.innerHTML = ''; pod.className = coop ? 'coopres' : 'podium';
+  $('finMissedWrap').hidden = true;
+  if (coop) {
+    const max = S.coopTurns * S.roundLen, solved = S.players.reduce((a, q) => a + q.got, 0);
+    $('finTitle').textContent = 'Team result';
+    pod.innerHTML = `<div class="net pos">${S.coopXp}<small>XP</small></div><div class="counts"><span><b>${solved}</b> of ${S.coopTurns} terms guessed</span><span><b>${max ? Math.round(100 * S.coopXp / max) : 0}%</b> of possible XP</span></div>`;
+    $('finBoardH').textContent = 'XP per player';
+    renderBoard($('finBoard'), { stats: true, coop: true });
+    const box = $('finMissed'); box.innerHTML = '';
+    S.coopMissed.forEach(t => box.appendChild(exItem(t, 'Not guessed', '')));
+    $('finMissedWrap').hidden = !S.coopMissed.length;
+  } else {
+    const ranked = rankPlayers();
+    const top = ranked.filter(r => r.rank === 1).map(r => r.p.name);
+    $('finTitle').textContent = top.length === 1 ? `${top[0]} wins` : `Shared win: ${top.join(' and ')}`;
+    const order = ranked.length >= 3 ? [1, 0, 2] : ranked.length === 2 ? [1, 0] : [0];
+    const heights = [132, 98, 74];
+    order.forEach(idx => {
+      const r = ranked[idx]; if (!r) return;
+      const col = document.createElement('div'); col.className = 'pod'; col.style.setProperty('--pc', r.p.color);
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.p.name;
+      const blk = document.createElement('div'); blk.className = 'blk'; blk.style.height = heights[idx] + 'px';
+      blk.textContent = r.p.score < 0 ? MINUS + Math.abs(r.p.score) : r.p.score;
+      const sm = document.createElement('small'); sm.textContent = r.rank === 1 ? '1st' : r.rank === 2 ? '2nd' : r.rank === 3 ? '3rd' : r.rank + 'th';
+      blk.appendChild(sm); col.append(nm, blk); pod.appendChild(col);
+    });
+    $('finBoardH').textContent = 'Final scores';
+    renderBoard($('finBoard'), { stats: true });
+  }
+  show('final');
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .22, 'triangle', .08), i * 120));
+}
+$('againBtn').onclick = newGame;
+$('newBtn').onclick = () => { S.phase = 'setup'; renderNames(); show('setup'); };
+let endArm = 0;
+$('endBtn').onclick = () => {
+  const eb = $('endBtn');
+  if (!endArm) { eb.textContent = 'Tap again to end'; endArm = setTimeout(() => { endArm = 0; eb.textContent = 'End game'; }, 3000); return; }
+  clearTimeout(endArm); endArm = 0; eb.textContent = 'End game';
+  if (S.phase === 'playing' || S.phase === 'over') {
+    cancelAnimationFrame(S.raf); clearTimeout(S.sumTimer); S.running = false;
+  }
+  showFinal();
+};
+
+
+/* ---------- celebrations ---------- */
+let fxTimer = 0;
+function clearFx() { clearTimeout(fxTimer); $('fx').innerHTML = ''; $('banner').classList.remove('show'); }
+function banner(text, fire) {
+  const b = $('banner'); b.textContent = text; b.classList.toggle('fire', !!fire);
+  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
+function sweep(f0, f1, d, type = 'square', v = .06) {
+  if (S.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + d);
+  } catch (e) {}
+}
+function boomSound() {
+  if (S.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const len = ac.sampleRate * .45, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .35;
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+  } catch (e) {}
+}
+
+const PAL = ['#f0553f', '#f2914b', '#e8d44d', '#3ecf6e', '#3e8ef7', '#7b5cfa'];
+function unicornSVG() {
+  const leg = (x, cls, far) => `<g class="leg ${cls}"><line x1="${x}" y1="60" x2="${x}" y2="98" stroke="#b9a8ff" stroke-width="12" stroke-linecap="round"/><line x1="${x}" y1="60" x2="${x}" y2="98" stroke="${far ? '#e9e4ff' : '#fff'}" stroke-width="8" stroke-linecap="round"/><rect x="${x - 5}" y="92" width="10" height="8" rx="3" fill="#ff9ad5"/></g>`;
+  const shapes = '<ellipse cx="84" cy="50" rx="46" ry="21"/><path d="M104 38 L126 2 L148 14 L126 56 Z"/><ellipse cx="141" cy="14" rx="16" ry="11" transform="rotate(28 141 14)"/><ellipse cx="156" cy="24" rx="11" ry="7.5" transform="rotate(28 156 24)"/><path d="M128 6 L130 -8 L138 2 Z"/>';
+  const tail = PAL.map((c, i) => `<path d="M46 44 C ${26 - i} ${40 + i * 3}, ${10 + i * 2} ${58 + i * 3}, ${6 + i * 2} ${86 + i * 2}" stroke="${c}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`).join('');
+  const mane = PAL.map((c, i) => `<path d="M${128 - i * 2} ${-2 + i} C ${108 - i * 3} ${-6 + i * 2}, ${98 - i * 3} ${12 + i * 2}, ${100 - i * 3} ${40 + i * 2}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('');
+  return `<svg viewBox="0 -30 172 134" xmlns="http://www.w3.org/2000/svg"><g class="tail">${tail}</g>${leg(58, 'lb2', true)}${leg(118, 'lf2', true)}${leg(70, 'lb1', false)}${leg(110, 'lf1', false)}
+  <g fill="#b9a8ff" stroke="#b9a8ff" stroke-width="5" stroke-linejoin="round">${shapes}</g><g fill="#fff">${shapes}</g>${mane}
+  <path d="M138 4 L148 1 L158 -26 Z" fill="#ffd86b" stroke="#e0a82e" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="146" cy="12" r="2.8" fill="#2b2d42"/><circle cx="147" cy="11" r=".9" fill="#fff"/><circle cx="144" cy="20" r="3.2" fill="#ffb3d9" opacity=".7"/><circle cx="162" cy="23" r="1.2" fill="#b9a8ff"/></svg>`;
+}
+function unicorns(n, bonus) {
+  if (S.phase !== 'playing') return;
+  clearFx(); banner(n + ' in a row! +' + bonus + ' bonus');
+  [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => beep(f, .18, 'triangle', .08), i * 90));
+  if (reduced) { fxTimer = setTimeout(clearFx, 2000); return; }
+  const box = $('fx'), rows = [8, 34, 58], sizes = [190, 150, 120];
+  for (let i = 0; i < 3; i++) {
+    const u = document.createElement('div'); u.className = 'uni';
+    u.style.cssText = `--s:${sizes[i]}px;--dur:${1.75 - i * .1}s;--delay:${i * .1}s;bottom:${rows[i]}%`;
+    let sp = ''; for (let k = 0; k < 5; k++) sp += `<span class="sp" style="left:${-(15 + Math.random() * 110)}%;top:${Math.random() * 90}%;color:${PAL[(k + i) % 6]}">✦</span>`;
+    u.innerHTML = `<div class="trail"></div>${sp}<div class="bob">${unicornSVG()}</div>`;
+    box.appendChild(u);
+  }
+  fxTimer = setTimeout(clearFx, 2000);
+}
+function lasers(n, bonus) {
+  if (S.phase !== 'playing') return;
+  clearFx(); banner(n + ' in a row! +' + bonus + ' bonus', true);
+  if (reduced) { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, .2, 'square', .05), i * 100)); fxTimer = setTimeout(clearFx, 2000); return; }
+  const box = $('fx'), W = innerWidth, H = innerHeight;
+  const colors = ['#ff2b5e', '#38e1ff', '#7dff5a', '#ff2bd6', '#ffe14d', '#38e1ff', '#ff2b5e'];
+  const shots = 7;
+  for (let i = 0; i < shots; i++) {
+    const d = i * .2 + Math.random() * .06;
+    const ox = Math.random() * W, oy = -40;
+    const tx = W * (.12 + Math.random() * .76), ty = H * (.18 + Math.random() * .7);
+    const len = Math.hypot(tx - ox, ty - oy), ang = Math.atan2(ty - oy, tx - ox) * 180 / Math.PI - 90;
+    const lc = colors[i % colors.length];
+    const l = document.createElement('div'); l.className = 'laser';
+    l.style.cssText = `left:${ox}px;top:${oy}px;height:${len}px;transform:rotate(${ang}deg);--lc:${lc};--d:${d}s`;
+    box.appendChild(l);
+    const b = document.createElement('div'); b.className = 'boom';
+    const bd = d + .14;
+    b.style.cssText = `left:${tx}px;top:${ty}px;--d:${bd}s`;
+    let parts = '<div class="flash"></div><div class="ring"></div>';
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2 + Math.random() * .3, r = 50 + Math.random() * 70;
+      parts += `<i style="--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;--pc:${['#ffe14d', '#ff8a1f', '#ff3b2e', lc][k % 4]}"></i>`;
+    }
+    b.innerHTML = parts; box.appendChild(b);
+    setTimeout(() => sweep(1600, 180, .22, 'square', .05), d * 1000);
+    setTimeout(() => {
+      boomSound();
+      const w = document.querySelector('.wrap'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+    }, bd * 1000);
+  }
+  fxTimer = setTimeout(() => { clearFx(); document.querySelector('.wrap').classList.remove('shake'); }, 2000);
+}
+
+/* ---------- canvas celebrations: few-cycle pulse (6 in a row) and laser maze (9 in a row) ---------- */
+function canvasFx(dur, draw) {
+  const box = $('fx'), c = document.createElement('canvas');
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  box.appendChild(c);
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const th = { bg: cs.getPropertyValue('--bg').trim() || '#eef0f3', text: cs.getPropertyValue('--text').trim() || '#182032',
+               dim: cs.getPropertyValue('--dim').trim() || '#5b6478', font: cs.getPropertyValue('--font').trim() || 'system-ui, sans-serif' };
+  const t0 = performance.now();
+  (function frame(now) {
+    if (!c.isConnected) return;
+    const t = (now - t0) / 1000;
+    const a = Math.max(0, Math.min(1, t / .25, (dur / 1000 - t) / .4));
+    g.clearRect(0, 0, W, H);
+    g.globalAlpha = a * .8; g.fillStyle = th.bg; g.fillRect(0, 0, W, H);
+    g.globalAlpha = a;
+    draw(g, W, H, t, th);
+    g.globalAlpha = 1;
+    if (t < dur / 1000) requestAnimationFrame(frame);
+  })(t0);
+  fxTimer = setTimeout(clearFx, dur + 100);
+}
+
+/* 6 in a row: a few-cycle pulse propagating through a dispersive medium (envelope broadens, carrier slips and chirps) */
+function pulseFx(n, bonus) {
+  if (S.phase !== 'playing') return;
+  clearFx(); banner(n + ' in a row! +' + bonus + ' bonus');
+  sweep(300, 2400, .55, 'sine', .05);
+  [988, 1319, 1760].forEach((f, i) => setTimeout(() => beep(f, .12, 'triangle', .05), 520 + i * 110));
+  if (reduced) { fxTimer = setTimeout(clearFx, 2000); return; }
+  canvasFx(2800, (g, W, H, t, th) => {
+    const u = Math.min(1, t / 2.4);
+    const yc = H * .62, A0 = Math.min(H * .12, 84), lam = Math.max(24, W * .05), w0 = lam * 1.5;
+    const w = w0 * (1 + 1.5 * u), amp = A0 / Math.sqrt(1 + 1.5 * u);
+    const x0 = -2 * w0 + u * (W + 6 * w0);
+    const cep = u * 10, ch = 2.2 * u, A = g.globalAlpha;
+    g.save();
+    g.globalAlpha = A * .3; g.strokeStyle = th.text; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, yc); g.lineTo(W, yc); g.stroke();
+    g.globalAlpha = A * .75; g.setLineDash([5, 6]); g.strokeStyle = th.dim; g.lineWidth = 1.2;
+    for (const sg of [1, -1]) {
+      g.beginPath();
+      for (let x = 0; x <= W; x += 3) { const d = (x - x0) / w, y = yc - sg * amp * Math.exp(-d * d); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+    g.setLineDash([]); g.globalAlpha = A;
+    const gr = g.createLinearGradient(x0 - w, 0, x0 + w, 0);
+    gr.addColorStop(0, '#2e6fe0'); gr.addColorStop(.5, '#cf4a47'); gr.addColorStop(1, '#ff8a1f');
+    g.strokeStyle = gr; g.lineWidth = 3; g.lineJoin = 'round'; g.shadowColor = '#ff4d2e'; g.shadowBlur = 14;
+    g.beginPath();
+    let pen = false;
+    for (let x = 0; x <= W; x += 2) {
+      const dx = x - x0, d = dx / w, e = Math.exp(-d * d);
+      if (e < .02) { pen = false; continue; }
+      const y = yc - amp * e * Math.cos(2 * Math.PI * dx / lam + 6 * ch * d * d - cep);
+      pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true;
+    }
+    g.stroke();
+    g.restore();
+    g.fillStyle = th.text; g.textAlign = 'center';
+    g.font = `700 ${Math.max(14, Math.min(20, W * .035))}px ${th.font}`;
+    g.fillText('Few-cycle pulse propagating', W / 2, yc + A0 + 42);
+    g.fillStyle = th.dim; g.font = `500 ${Math.max(11, Math.min(14, W * .027))}px ${th.font}`;
+    g.fillText('dispersion broadens the envelope and chirps the carrier', W / 2, yc + A0 + 64);
+  });
+}
+
+/* 9 in a row: a laser maze whose beam is guided by mirrors into a V-shaped cavity (M1, M2, M3) */
+function mazeFx(n, bonus) {
+  if (S.phase !== 'playing') return;
+  clearFx(); banner(n + ' in a row! +' + bonus + ' bonus');
+  const W = innerWidth, H = innerHeight, m = Math.min(W, H);
+  const P = (x, y) => ({ x: x * W, y: y * H });
+  const U = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; };
+  const O = { x: 0, y: 0 };
+  const M2 = P(.5, .8), M1 = P(.18, .52), M3 = P(.82, .52);
+  const E = { x: M1.x + (M1.x - M2.x) * .45, y: M1.y + (M1.y - M2.y) * .45 };   /* last maze mirror: lines the beam up with the cavity axis */
+  const pts = [P(1.03, .10), P(.55, .10), P(.92, .25), P(.50, .34), E, M1, M2, M3];
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const L = cum[cum.length - 1], tArr = 1.9, speed = L / tArr;
+  const maze = [];
+  for (let i = 1; i <= 4; i++) {       /* the mirror normal is the difference of outgoing and incoming directions */
+    const a = U(pts[i - 1], pts[i]), b = U(pts[i], pts[i + 1]);
+    maze.push({ c: pts[i], n: U(O, { x: b.x - a.x, y: b.y - a.y }) });
+  }
+  const a12 = U(M1, M2), a23 = U(M2, M3);
+  const cav = [
+    { c: M1, n: { x: a12.x, y: a12.y }, lab: 'M₁', off: { x: -a12.x * 26, y: -a12.y * 26 } },
+    { c: M2, n: U(O, { x: a23.x - a12.x, y: a23.y - a12.y }), lab: 'M₂', off: { x: 0, y: 30 } },
+    { c: M3, n: { x: -a23.x, y: -a23.y }, lab: 'M₃', off: { x: a23.x * 26, y: a23.y * 26 } }
+  ];
+  const l12 = Math.hypot(M2.x - M1.x, M2.y - M1.y), l23 = Math.hypot(M3.x - M2.x, M3.y - M2.y), Lc = l12 + l23;
+  cum.slice(1).forEach((c, i) => setTimeout(() => beep(440 + i * 90, .09, 'triangle', .05), c / speed * 1000));
+  [0, 1, 2, 3, 4].forEach(i => setTimeout(() => beep(1046 - (i % 2) * 260, .07, 'sine', .04), (tArr + .1 + i * .28) * 1000));
+  if (reduced) { fxTimer = setTimeout(clearFx, 2000); return; }
+
+  const poly = (g, list, d) => {
+    g.beginPath(); g.moveTo(list[0].x, list[0].y);
+    let acc = 0;
+    for (let i = 1; i < list.length && acc < d; i++) {
+      const a = list[i - 1], b = list[i], l = Math.hypot(b.x - a.x, b.y - a.y), f = Math.min(1, (d - acc) / l);
+      g.lineTo(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f); acc += l;
+    }
+  };
+  const beam = (g, list, d, al) => {
+    const A = g.globalAlpha; g.globalAlpha = A * al; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.shadowColor = '#ff2b5e'; g.shadowBlur = 16;
+    poly(g, list, d); g.strokeStyle = 'rgba(255,43,94,.45)'; g.lineWidth = 7; g.stroke();
+    poly(g, list, d); g.strokeStyle = '#ff2b5e'; g.lineWidth = 2.6; g.stroke();
+    g.shadowBlur = 0;
+    poly(g, list, d); g.strokeStyle = '#ffd6de'; g.lineWidth = 1; g.stroke();
+    g.globalAlpha = A;
+  };
+  const mirror = (g, mr, th, al) => {
+    const A = g.globalAlpha, h = m * .065, tg = { x: -mr.n.y, y: mr.n.x };
+    g.globalAlpha = A * al; g.lineCap = 'round'; g.strokeStyle = th.text; g.lineWidth = 4.5;
+    g.beginPath(); g.moveTo(mr.c.x - tg.x * h, mr.c.y - tg.y * h); g.lineTo(mr.c.x + tg.x * h, mr.c.y + tg.y * h); g.stroke();
+    g.lineWidth = 1.2; g.beginPath();
+    for (let k = -h; k <= h; k += 7) {   /* hatching on the back of the mirror */
+      const px = mr.c.x + tg.x * k, py = mr.c.y + tg.y * k;
+      g.moveTo(px, py); g.lineTo(px - mr.n.x * 8 - tg.x * 5, py - mr.n.y * 8 - tg.y * 5);
+    }
+    g.stroke(); g.globalAlpha = A;
+  };
+
+  canvasFx(3700, (g, W_, H_, t, th) => {
+    const A = g.globalAlpha, d = Math.min(L, t * speed);
+    const mz = t > tArr ? Math.max(.2, 1 - (t - tArr) / .6 * .8) : 1;
+    maze.forEach(mr => mirror(g, mr, th, mz));
+    beam(g, pts.slice(0, 6), Math.min(d, cum[5]), mz);
+    const ca = Math.max(0, Math.min(1, (t - .8) / .5));
+    cav.forEach(mr => {
+      mirror(g, mr, th, ca);
+      g.globalAlpha = A * ca; g.fillStyle = th.text; g.textAlign = 'center';
+      g.font = `700 ${Math.max(14, Math.min(18, W * .034))}px ${th.font}`;
+      g.fillText(mr.lab, mr.c.x + mr.off.x, mr.c.y + mr.off.y + 5); g.globalAlpha = A;
+    });
+    if (d > cum[5]) beam(g, [M1, M2, M3], d - cum[5], 1);
+    [1, 2, 3, 4, 6, 7].forEach(i => {      /* flashes where the beam hits a mirror */
+      const dt = t - cum[i] / speed;
+      if (dt > 0 && dt < .35) {
+        g.globalAlpha = A * (1 - dt / .35); g.strokeStyle = '#ffb020'; g.lineWidth = 2.5;
+        g.beginPath(); g.arc(pts[i].x, pts[i].y, 4 + dt / .35 * m * .06, 0, 7); g.stroke(); g.globalAlpha = A;
+      }
+    });
+    if (t > tArr) {                         /* light bouncing back and forth inside the V */
+      const s = ((t - tArr) * Lc / .55) % (2 * Lc), pos = s < Lc ? s : 2 * Lc - s;
+      const px = pos <= l12 ? M1.x + a12.x * pos : M2.x + a23.x * (pos - l12), py = pos <= l12 ? M1.y + a12.y * pos : M2.y + a23.y * (pos - l12);
+      g.shadowColor = '#ffb020'; g.shadowBlur = 16; g.fillStyle = '#fff';
+      g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.shadowBlur = 0;
+      g.globalAlpha = A * Math.min(1, (t - tArr) / .4); g.fillStyle = th.text; g.textAlign = 'center';
+      g.font = `700 ${Math.max(14, Math.min(20, W * .035))}px ${th.font}`;
+      g.fillText('Laser maze → V-shaped cavity', W / 2, Math.min(H - 16, M2.y + 66)); g.globalAlpha = A;
+    }
+  });
+}
+
+/* 10 in a row: two red fields enter a nonlinear crystal and leave as one green field (second-harmonic / sum-frequency generation, w + w -> 2w) */
+function nloFx(n, bonus) {
+  if (S.phase !== 'playing') return;
+  clearFx(); banner(n + ' in a row! +' + bonus + ' bonus');
+  sweep(220, 700, 1.1, 'sine', .04);
+  setTimeout(() => { beep(1047, .25, 'triangle', .06); beep(1319, .35, 'sine', .05); }, 1200);
+  [1500, 1700, 1900].forEach((ms, i) => setTimeout(() => beep(1568 + i * 200, .09, 'sine', .035), ms));
+  if (reduced) { fxTimer = setTimeout(clearFx, 2000); return; }
+  canvasFx(3600, (g, W, H, t, th) => {
+    const A = g.globalAlpha, cx = W / 2, cy = H * .55, m = Math.min(W, H);
+    const cw = Math.min(W * .38, 280), ch = cw * .56, x0 = cx - cw / 2, y0 = cy - ch / 2;
+    const lam = Math.max(16, W * .045), amp = Math.max(5, lam * .3);
+    const C = { x: cx, y: cy };
+    const A0 = { x: W * .03, y: cy - H * .17 }, B0 = { x: W * .03, y: cy + H * .17 }, P = { x: W * 1.03, y: cy };
+    const tm = 1.2, lenIn = Math.hypot(C.x - A0.x, C.y - A0.y), dIn = Math.min(lenIn, t * lenIn / tm);
+    const lenOut = P.x - C.x, dOut = t > tm ? Math.min(lenOut, (t - tm) * lenOut / .9) : 0;
+    const conv = Math.max(0, Math.min(1, (t - tm) / .35));
+    const box = () => { g.beginPath(); g.roundRect ? g.roundRect(x0, y0, cw, ch, 12) : g.rect(x0, y0, cw, ch); };
+
+    /* the crystal: faint lattice, lights up green once the conversion starts */
+    box(); const cg = g.createLinearGradient(x0, y0, x0 + cw, y0 + ch);
+    cg.addColorStop(0, 'rgba(150,210,255,.38)'); cg.addColorStop(1, 'rgba(90,140,230,.26)');
+    g.fillStyle = cg; g.fill();
+    g.save(); box(); g.clip();
+    g.fillStyle = th.text; g.globalAlpha = A * .22;
+    for (let x = x0 + 12; x < x0 + cw; x += 18) for (let y = y0 + 12; y < y0 + ch; y += 18) { g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); }
+    g.globalAlpha = A * conv * (.55 + .15 * Math.sin(t * 14));
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, cw * .6);
+    rg.addColorStop(0, 'rgba(90,255,140,.95)'); rg.addColorStop(1, 'rgba(60,220,110,0)');
+    g.fillStyle = rg; g.fillRect(x0, y0, cw, ch);
+    g.restore(); g.globalAlpha = A;
+    box(); g.strokeStyle = th.text; g.lineWidth = 2; g.globalAlpha = A * .65; g.stroke(); g.globalAlpha = A;
+
+    /* a field drawn as a travelling wave along a straight beam */
+    const wave = (a, b, d, lm, am, f, col, glow, al) => {
+      const L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+      g.save(); g.globalAlpha = A * al; g.strokeStyle = col; g.shadowColor = glow; g.shadowBlur = 12; g.lineWidth = 2.4; g.lineJoin = 'round';
+      g.beginPath();
+      for (let s = 0; s <= d; s += 3) {
+        const o = am * Math.sin(2 * Math.PI * (s / lm - f * t));
+        const x = a.x + ux * s - uy * o, y = a.y + uy * s + ux * o;
+        s ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+      g.shadowBlur = 0; g.lineWidth = 1; g.globalAlpha = A * al * .35;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(a.x + ux * d, a.y + uy * d); g.stroke();
+      g.restore();
+    };
+    const red = '#e0201b', redGlow = '#ff3b30', grn = '#10b245', grnGlow = '#39ff7a';
+    const rAl = t > tm ? .6 : 1;                       /* the red fields are used up in the conversion */
+    wave(A0, C, dIn, lam, amp, 1.5, red, redGlow, rAl);
+    wave(B0, C, dIn, lam, amp, 1.5, red, redGlow, rAl);
+    if (dOut > 0) wave(C, P, dOut, lam / 2, amp, 3, grn, grnGlow, 1);
+
+    const dt = t - tm;                                 /* flash at the moment of conversion */
+    if (dt > 0 && dt < .5) {
+      g.globalAlpha = A * (1 - dt / .5); g.strokeStyle = '#4dff8a'; g.lineWidth = 3;
+      g.beginPath(); g.arc(cx, cy, 6 + dt / .5 * m * .16, 0, 7); g.stroke(); g.globalAlpha = A;
+    }
+
+    g.textAlign = 'center'; g.fillStyle = th.text;
+    const fs = Math.max(15, Math.min(20, W * .038));
+    g.font = `700 ${fs}px ${th.font}`;
+    g.fillStyle = red; g.fillText('ω', A0.x + 22, A0.y - 16); g.fillText('ω', B0.x + 22, B0.y + 28);
+    if (dOut > lenOut * .5) { g.fillStyle = grn; g.fillText('2ω', W * .84, cy - 26); }
+    g.fillStyle = th.dim; g.font = `600 ${Math.max(12, fs - 3)}px ${th.font}`;
+    g.fillText('χ⁽²⁾ crystal', cx, y0 + ch + 24);
+    g.globalAlpha = A * Math.min(1, Math.max(0, (t - .8) / .4));
+    g.fillStyle = th.text; g.font = `700 ${Math.max(14, Math.min(20, W * .035))}px ${th.font}`;
+    g.fillText('Nonlinear crystal: ω + ω → 2ω', W / 2, y0 + ch + 62);
+    g.fillStyle = th.dim; g.font = `500 ${Math.max(11, Math.min(14, W * .027))}px ${th.font}`;
+    g.fillText('two red fields in, one green field out', W / 2, y0 + ch + 84);
+    g.globalAlpha = A;
+  });
+}
+
+/* every multiple of 3 that is not a multiple of 5: 3 unicorns, 6 pulse, 9 maze, 12 unicorns, ... */
+function threeFx(n, bonus) {
+  const k = (n / 3) % 3;
+  (k === 1 ? unicorns : k === 2 ? pulseFx : mazeFx)(n, bonus);
+}
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (!$('handoff').hidden) return;
+  const onBtn = document.activeElement && document.activeElement.tagName === 'BUTTON';
+  if (S.phase === 'ready' && (e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); drawFirst(); }
+  else if (S.phase === 'playing') {
+    if (e.key === 'ArrowRight') { e.preventDefault(); mark('got'); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); mark('skip'); }
+    else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePause(); }
+  }
+});
+
+/* ---------- init ---------- */
+DATA.terms.forEach(t => { if (!(t.c >= 0 && t.c < DATA.cats.length)) console.warn('Deck: bad topic number for', t.t); });
+if (new Set(DATA.terms.map(t => t.t)).size !== DATA.terms.length) console.warn('Deck: duplicate term titles');
+renderNames();
+applyMode();
+show('setup');
+</script>
+<script src="../assets/js/course-back.js" defer></script>
+</body>
+</html>
