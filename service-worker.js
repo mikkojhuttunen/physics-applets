@@ -1,4 +1,4 @@
-const CACHE_NAME = "physics-applets-v43";
+const CACHE_NAME = "physics-applets-v44";
 const APP_SHELL = [
   "index.html",
   "manifest.json",

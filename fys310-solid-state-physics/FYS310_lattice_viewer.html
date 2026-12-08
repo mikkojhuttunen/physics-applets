@@ -11,21 +11,21 @@
 <style>
   :root {
     --accent-text: #ffffff;
-    --corner: #64748b; --face: #2563eb; --body: #dc2626; --interior: #059669;
+    --corner: #64748b; --face: #2563eb; --body: #dc2626; --interior: #059669; --cation: #2563eb; --anion: #ea580c;
     --bond: #94a3b8; --edge: rgba(90,95,110,0.55); --primitive: #d97706; --gamma: #ca8a04;
     --recip-zone: #0e7490; --recip-face: #0891b2; --recip-edge: #7c3aed; --recip-corner: #e11d48;
     --ws: #0d9488; --path: #db2777;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --corner: #9aa4b2; --face: #60a5fa; --body: #f87171; --interior: #34d399;
+      --corner: #9aa4b2; --face: #60a5fa; --body: #f87171; --interior: #34d399; --cation: #60a5fa; --anion: #fb923c;
       --bond: #6b7280; --edge: rgba(200,205,220,0.35); --primitive: #fbbf24; --gamma: #fbbf24;
       --recip-zone: #22d3ee; --recip-face: #38bdf8; --recip-edge: #a78bfa; --recip-corner: #fb7185;
       --ws: #2dd4bf; --path: #f472b6;
     }
   }
   :root[data-theme="dark"] {
-    --corner: #9aa4b2; --face: #60a5fa; --body: #f87171; --interior: #34d399;
+    --corner: #9aa4b2; --face: #60a5fa; --body: #f87171; --interior: #34d399; --cation: #60a5fa; --anion: #fb923c;
     --bond: #6b7280; --edge: rgba(200,205,220,0.35); --primitive: #fbbf24; --gamma: #fbbf24;
     --recip-zone: #22d3ee; --recip-face: #38bdf8; --recip-edge: #a78bfa; --recip-corner: #fb7185;
     --ws: #2dd4bf; --path: #f472b6;
@@ -140,6 +140,7 @@
     hcp: [[1,0,0],[-0.5,Math.sqrt(3)/2,0],[0,0,C_A]]
   };
   PRIMS.diamond = PRIMS.fcc;
+  PRIMS.zincblende = PRIMS.fcc;
 
   // ---------- Lattice geometry generators ----------
   function cubeCorners() {
@@ -285,6 +286,14 @@
     return { atoms: atoms, edges: cubeEdges(corners), bonds: bonds, center:[0.5,0.5,0.5], camDist: 3.1,
       primitive: { origin:[0,0,0], a1:PRIMS.fcc[0], a2:PRIMS.fcc[1], a3:PRIMS.fcc[2] },
       primNote: 'Same FCC primitive cell, now with a 2-atom basis (1 lattice point + 1 basis atom).' };
+  }
+
+  function buildZincBlende() {
+    // Same geometry as diamond, but the two basis sites hold different elements
+    var d = buildDiamond();
+    d.atoms.forEach(function(a){ a.type = (a.type === 'interior') ? 'anion' : 'cation'; });
+    d.primNote = 'Same FCC primitive cell with a 2-atom basis: one cation (e.g. Zn, Ga) and one anion (e.g. S, As).';
+    return d;
   }
 
   function buildHCP() {
@@ -466,6 +475,7 @@
     bcc: 'Wigner&ndash;Seitz cell of BCC &mdash; a truncated octahedron. (Notice: the same shape as FCC&rsquo;s Brillouin zone!)',
     fcc: 'Wigner&ndash;Seitz cell of FCC &mdash; a rhombic dodecahedron. (Same shape as BCC&rsquo;s Brillouin zone!)',
     diamond: 'Wigner&ndash;Seitz cell of the underlying FCC Bravais lattice &mdash; a rhombic dodecahedron.',
+    zincblende: 'Wigner&ndash;Seitz cell of the underlying FCC Bravais lattice &mdash; a rhombic dodecahedron.',
     hcp: 'Wigner&ndash;Seitz cell of the hexagonal Bravais lattice &mdash; a hexagonal prism.'
   };
   var WS_NEIGHBOR_HINT = ' Faded atoms are the neighboring lattice points whose perpendicular bisector planes actually form the cell walls.';
@@ -486,7 +496,7 @@
         neighbors: r1.neighbors.map(function(p, idx){ return { pos:p, type: idx < 6 ? 'body' : 'corner' }; })
       };
     }
-    if (key === 'fcc' || key === 'diamond') {
+    if (key === 'fcc' || key === 'diamond' || key === 'zincblende') {
       var n2 = [[0.5,0.5,0],[0.5,-0.5,0],[-0.5,0.5,0],[-0.5,-0.5,0],
                 [0.5,0,0.5],[0.5,0,-0.5],[-0.5,0,0.5],[-0.5,0,-0.5],
                 [0,0.5,0.5],[0,0.5,-0.5],[0,-0.5,0.5],[0,-0.5,-0.5]];
@@ -513,6 +523,7 @@
     ],
     fcc: FCC_PATHS,
     diamond: FCC_PATHS,
+    zincblende: FCC_PATHS,
     hcp: [ { label: '\u0393-M-K-\u0393-A-L-H-A', pts: ['\u0393','M','K','\u0393','A','L','H','A'] } ]
   };
 
@@ -525,6 +536,8 @@
       desc: '<b>Face-Centered Cubic (FCC)</b> &mdash; 4 atoms/cell. Examples: Cu, Al, Au, Ag, Ni.' },
     diamond: { label: 'Diamond', build: buildDiamond, buildRecip: buildFCCRecip,
       desc: '<b>Diamond Cubic</b> &mdash; FCC lattice + 2-atom basis, 8 atoms/cell. Examples: Si, Ge, C (diamond) &mdash; tetrahedral bonds shown.' },
+    zincblende: { label: 'Zinc blende', build: buildZincBlende, buildRecip: buildFCCRecip,
+      desc: '<b>Zinc Blende</b> &mdash; diamond structure with two different atoms in the basis, 4 + 4 atoms/cell. Examples: ZnS, GaAs, InP, SiC (3C) &mdash; every bond joins a cation to an anion.' },
     hcp: { label: 'HCP', build: buildHCP, buildRecip: buildHCPRecip,
       desc: '<b>Hexagonal Close-Packed (HCP)</b> &mdash; ABAB stacking, ideal c/a &approx; 1.633. Examples: Mg, Zn, Ti, Co.' }
   };
@@ -532,7 +545,9 @@
     corner: {color:'--corner', label:'lattice point'},
     face: {color:'--face', label:'face-centered'},
     body: {color:'--body', label:'body-centered'},
-    interior: {color:'--interior', label:'basis atom'}
+    interior: {color:'--interior', label:'basis atom'},
+    cation: {color:'--cation', label:'cation (Zn, Ga, \u2026)'},
+    anion: {color:'--anion', label:'anion (S, As, \u2026)'}
   };
   var RECIP_ROLE = {
     gamma: {color:'--gamma'},
@@ -549,6 +564,7 @@
     hcp: ['a (1, 0, 0)', 'a (\u22121/2, \u221a3/2, 0)', 'c (0, 0, 1)']
   };
   PRIM_TXT.diamond = PRIM_TXT.fcc;
+  PRIM_TXT.zincblende = PRIM_TXT.fcc;
   var RECIP_TXT = {
     sc:  ['(1, 0, 0)', '(0, 1, 0)', '(0, 0, 1)'],
     bcc: ['(0, 1, 1)', '(1, 0, 1)', '(1, 1, 0)'],
@@ -556,8 +572,10 @@
     hcp: ['(1, 1/\u221a3, 0)', '(0, 2/\u221a3, 0)', '(0, 0, a/c)']
   };
   RECIP_TXT.diamond = RECIP_TXT.fcc;
+  RECIP_TXT.zincblende = RECIP_TXT.fcc;
   var BASIS_TXT = {
     diamond: 'Basis: (0, 0, 0) and a/4 (1, 1, 1).',
+    zincblende: 'Basis: cation at (0, 0, 0), anion at a/4 (1, 1, 1).',
     hcp: 'Basis: (0, 0, 0) and &frac23;a<sub>1</sub> + &frac13;a<sub>2</sub> + &frac12;a<sub>3</sub>.'
   };
   var LINE_NAMES = {
@@ -567,6 +585,7 @@
     hcp: { '\u0393-A': '\u0394', '\u0393-K': 'T', '\u0393-M': '\u03a3' }
   };
   LINE_NAMES.diamond = LINE_NAMES.fcc;
+  LINE_NAMES.zincblende = LINE_NAMES.fcc;
   function lineName(key, a, b) {
     var d = LINE_NAMES[key] || {};
     return d[a + '-' + b] || d[b + '-' + a] || '';
@@ -1000,7 +1019,9 @@
       corner: cssVar('--corner'),
       face: cssVar('--face'),
       body: cssVar('--body'),
-      interior: cssVar('--interior')
+      interior: cssVar('--interior'),
+      cation: cssVar('--cation'),
+      anion: cssVar('--anion')
     };
     var bondColor = cssVar('--bond');
     var edgeColor = cssVar('--edge');
@@ -1358,6 +1379,8 @@
   // ---------- Controls: chips, rotate toggle, theme ----------
   var chipRow = document.getElementById('chipRow');
   var activeKey = 'fcc';
+  // allow deep links such as FYS310_lattice_viewer.html#diamond or #zincblende
+  (function(){ var h = (location.hash || '').replace('#', '').toLowerCase(); if (h && LATTICES[h]) activeKey = h; })();
   var key2d = 'obl';
   var space2d = 'real';
   var activePath; // undefined = default path, null = none, string = label
