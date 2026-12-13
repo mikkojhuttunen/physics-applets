@@ -158,22 +158,22 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
   <div class="panels">
     <div class="plotbox">
       <div class="ptitle"><span>Field Re E(x, y)</span><span id="tRe"></span></div>
-      <canvas id="cRe"></canvas>
+      <canvas id="cRe" role="img" aria-label="Real part of the field"></canvas>
       <div class="cbar" id="barRe"></div><div class="cbl"><span>−|E|<sub>max</sub></span><span>0</span><span>+|E|<sub>max</sub></span></div>
     </div>
     <div class="plotbox">
       <div class="ptitle"><span>Phase arg E(x, y)</span><span id="tPh"></span></div>
-      <canvas id="cPh"></canvas>
+      <canvas id="cPh" role="img" aria-label="Field phase"></canvas>
       <div class="cbar" id="barPh"></div><div class="cbl"><span>−π</span><span>0</span><span>+π</span></div>
     </div>
     <div class="plotbox">
       <div class="ptitle"><span>Intensity |E(x, y)|²</span><span id="tIn"></span></div>
-      <canvas id="cIn"></canvas>
+      <canvas id="cIn" role="img" aria-label="Intensity distribution"></canvas>
       <div class="cbar" id="barIn"></div><div class="cbl"><span>0</span><span>I<sub>max</sub></span></div>
     </div>
     <div class="plotbox">
       <div class="ptitle"><span>Cross-sections through the brightest point</span><span id="tX"></span></div>
-      <canvas id="cX"></canvas>
+      <canvas id="cX" role="img" aria-label="Transverse profile"></canvas>
       <div class="cbl" style="margin-top:6px"><span id="lgX"></span></div>
     </div>
   </div>
@@ -224,18 +224,18 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
 
   <div class="plotbox" style="margin-bottom:12px">
     <div class="ptitle"><span>Side view: intensity I(x, z), normalised at each z</span><span id="tSide"></span></div>
-    <canvas id="cSide" class="wide"></canvas>
+    <canvas id="cSide" role="img" aria-label="Beam propagation" class="wide"></canvas>
     <div class="cbl" style="margin-top:6px"><span id="lgSide"></span></div>
   </div>
   <div class="panels">
     <div class="plotbox">
       <div class="ptitle"><span>Focal plane: line profiles at equal power</span><span id="tFoc"></span></div>
-      <canvas id="cFoc" class="half"></canvas>
+      <canvas id="cFoc" role="img" aria-label="Focused beam" class="half"></canvas>
       <div class="cbl" style="margin-top:6px"><span id="lgFoc"></span></div>
     </div>
     <div class="plotbox">
       <div class="ptitle"><span>Focal spot and divergence vs mode order</span><span>same lens, same w₀</span></div>
-      <canvas id="cOrd" class="half"></canvas>
+      <canvas id="cOrd" role="img" aria-label="Beam size versus order" class="half"></canvas>
       <div class="cbl" style="margin-top:6px"><span id="lgOrd"></span></div>
     </div>
   </div>
@@ -621,6 +621,8 @@ function buildGallery(){
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(tmp, 0, 0, 96, 96);
     fig.appendChild(cv);
     const cap = document.createElement('figcaption'); cap.innerHTML = labelOf(sp).replace(/ (cos|sin)$/, ''); fig.appendChild(cap);
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label','Intensity pattern for '+cap.textContent);
     const selected = HG ? (st.m === c && st.n === r) : (st.p === r && Math.abs(st.l) === c);
     if (selected) fig.classList.add('sel');
     fig.onclick = () => {

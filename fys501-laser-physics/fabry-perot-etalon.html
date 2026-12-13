@@ -60,6 +60,7 @@ details p{margin:8px 0}
       <div class="ctrl">
         <label for="sD"><span>Thickness / mirror spacing d</span> <span class="val" id="vD"></span></label>
         <input id="sD" type="range" min="-5" max="-0.3" step="0.005" value="-3">
+        <label>Spacing (m) <input type="number" id="exactD" min="0.00001" max="0.5" step="any"></label>
       </div>
       <div class="ctrl">
         <label for="sN"><span>Refractive index n</span> <span class="val" id="vN"></span></label>
@@ -100,11 +101,11 @@ details p{margin:8px 0}
     <div class="grid2">
       <div class="figure-box">
         <div class="fig-title"><span><b>Multiple-beam picture</b> · brightness ∝ field amplitude of each partial wave</span></div>
-        <canvas id="cSch"></canvas>
+        <canvas id="cSch" role="img" aria-label="Etalon ray paths"></canvas>
       </div>
       <div class="figure-box">
         <div class="fig-title"><span><b>Phasor sum</b> E<sub>t</sub>/E₀ = Σ (1−R) R<sup>k</sup> e<sup>ikδφ</sup></span></div>
-        <canvas id="cPh"></canvas>
+        <canvas id="cPh" role="img" aria-label="Field phasors"></canvas>
       </div>
     </div>
 
@@ -122,7 +123,7 @@ details p{margin:8px 0}
           <input id="sDet" type="range" min="-180" max="180" step="0.25" value="15">
         </div>
       </div>
-      <canvas id="cAiry"></canvas>
+      <canvas id="cAiry" role="img" aria-label="Airy transmission"></canvas>
     </div>
 
     <div class="reads">
@@ -147,7 +148,7 @@ details p{margin:8px 0}
         <span><b>Transmission vs frequency</b> around ν₀ = c/λ₀</span>
         <label class="chk"><input type="checkbox" id="cLock"> lock frequency axis (then change d, n or θ<sub>t</sub>)</label>
       </div>
-      <canvas id="cFsr"></canvas>
+      <canvas id="cFsr" role="img" aria-label="Transmission peaks separated by one free spectral range"></canvas>
     </div>
 
     <div class="figure-box">
@@ -158,7 +159,7 @@ details p{margin:8px 0}
           <input id="sSep" type="range" min="0" max="2.5" step="0.005" value="0.3">
         </div>
       </div>
-      <canvas id="cScan"></canvas>
+      <canvas id="cScan" role="img" aria-label="Scanned transmission"></canvas>
       <div class="fig-note">Changing d by λ₀/(2n cos θ<sub>t</sub>) moves every resonance through one full FSR. The detector sees the solid trace; the dashed traces show each line's contribution.</div>
     </div>
 
@@ -188,17 +189,17 @@ details p{margin:8px 0}
           <button data-z="peak">±3 Δν<sub>c</sub></button>
         </span>
       </div>
-      <canvas id="cPeak"></canvas>
+      <canvas id="cPeak" role="img" aria-label="Transmission peak width"></canvas>
     </div>
 
     <div class="grid2">
       <div class="figure-box">
         <div class="fig-title"><span><b>Finesse vs R</b> · violet: π√R/(1−R) · green: exact</span></div>
-        <canvas id="cFR"></canvas>
+        <canvas id="cFR" role="img" aria-label="Finesse versus reflectivity"></canvas>
       </div>
       <div class="figure-box">
         <div class="fig-title"><span><b>Stored light</b> · transmitted beam k: I<sub>k</sub>/I₀ = R<sup>2k</sup></span></div>
-        <canvas id="cRing"></canvas>
+        <canvas id="cRing" role="img" aria-label="Interference rings"></canvas>
       </div>
     </div>
 
@@ -210,7 +211,7 @@ details p{margin:8px 0}
           <input id="sRho" type="range" min="0.2" max="4" step="0.01" value="1.5">
         </div>
       </div>
-      <canvas id="cRes"></canvas>
+      <canvas id="cRes" role="img" aria-label="Two-line resolution"></canvas>
       <div class="fig-note" id="resNote"></div>
     </div>
 
@@ -537,7 +538,7 @@ function drawFsr(p, K){
   drawFsrPlot(p, K); drawScan(p, K);
   const sep = +$('sSep').value, app = sep - Math.floor(sep + 1e-9);
   $('vSep').textContent = sep.toFixed(3) + '  (' + unit(sep*p.fsr, HZ) + ')';
-  $('rFsr').textContent = unit(p.fsr, HZ);
+  $('rFsr').textContent = unit(p.fsr, HZ, 6);
   $('rFsrS').textContent = sig(p.fsr/C0/100, 3) + ' cm⁻¹';
   $('rDl').textContent = unit(p.lam*p.lam/p.Lopt, LEN);
   $('rTrt').textContent = unit(1/p.fsr, TIME);
@@ -663,6 +664,7 @@ function drawFin(p, K){
 function update(){
   const p = P(), K = COL();
   $('vR').textContent = p.omr >= 0.01 ? p.R.toFixed(3) : p.R.toFixed(4);
+  $('exactD').value = +p.d.toPrecision(10);
   $('vD').textContent = unit(p.d, LEN);
   $('vN').textContent = p.n.toFixed(2);
   $('vTh').textContent = (+$('sTh').value).toFixed(1) + '°';
@@ -676,6 +678,13 @@ const schedule = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; u
 
 ['sR','sD','sN','sTh','sL','sDet','sSep','sRho','cFam','cRef'].forEach(id => $(id).addEventListener('input', schedule));
 $('sR').addEventListener('input', () => { ex.R = null; });
+$('exactD').onchange = e => {
+  if (e.target.value && e.target.checkValidity()) {
+    ex.d = +e.target.value;
+    $('sD').value = Math.log10(ex.d);
+  }
+  schedule();
+};
 $('sD').addEventListener('input', () => { ex.d = null; });
 $('cLock').addEventListener('change', () => { st.lockSpan = null; schedule(); });
 

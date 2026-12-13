@@ -132,8 +132,8 @@ summary{cursor:pointer;color:var(--fg)}
     </section>
   </div>
 
-  <div class="plotbox"><canvas id="cg"></canvas></div>
-  <div class="plotbox"><canvas id="ci"></canvas></div>
+  <div class="plotbox"><canvas id="cg" role="img" aria-label="Modal gain and loss"></canvas></div>
+  <div class="plotbox"><canvas id="ci" role="img" aria-label="Mode intensities"></canvas></div>
 
   <div class="reads">
     <div class="card read"><div class="k">Oscillating modes</div><div class="v" id="rN"></div><div class="s" id="rNS"></div></div>
@@ -145,7 +145,7 @@ summary{cursor:pointer;color:var(--fg)}
 
   <div id="msg"></div>
 
-  <div class="plotbox" style="margin-top:12px"><canvas id="cs"></canvas>
+  <div class="plotbox" style="margin-top:12px"><canvas id="cs" role="img" aria-label="Oscillating modes versus pump"></canvas>
     <div class="note" id="sweepNote">Computing the pump sweep…</div>
   </div>
 
