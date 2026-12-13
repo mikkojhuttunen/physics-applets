@@ -157,7 +157,7 @@
     <h2>Level scheme</h2>
     <p class="section-note" id="scheme-note"></p>
     <div class="diagram-row">
-      <svg id="level-diagram" class="chart" viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="level-diagram" role="img" aria-label="Energy levels and transitions" class="chart" viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="diagram-legend" id="scheme-legend"></div>
     </div>
   </section>
@@ -175,14 +175,14 @@
       <input type="checkbox" id="chk-naive" onchange="onNaiveToggle()" style="margin-top:2px; accent-color:var(--sys);">
       <span>Show the <strong style="color:var(--text); font-weight:600;">naive prediction</strong> — N₂ if stimulated emission never clamped the inversion (i.e. only solving dN₂/dt = 0 alone, ignoring the photon equation)</span>
     </label>
-    <svg id="chart-pop" class="chart" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg id="chart-pop" role="img" aria-label="Level populations versus pump" class="chart" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="chart-legend" id="pop-legend"></div>
   </section>
 
   <section class="card">
     <h2>Output power vs. pump power</h2>
     <p class="section-note">Power coupled out through the mirror by stimulated emission, once the gain clamps at threshold: <span style="white-space:nowrap">P<sub>out</sub> = (T<sub>oc</sub>/τ<sub>c</sub>)·S·V·hν</span>.</p>
-    <svg id="chart-power" class="chart" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg id="chart-power" role="img" aria-label="Output power versus pump" class="chart" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="chart-legend" id="power-legend"></div>
     <div class="readout-strip" id="threshold-readouts"></div>
     <div id="warn-box"></div>
@@ -193,22 +193,22 @@
     <p class="section-note">Pick a pump level and duration and integrate the coupled ODEs from a cold start (seeded by spontaneous emission). Above threshold, watch the upper‑level population and the photon field ring toward steady state in damped relaxation oscillations — extend the duration to confirm they settle.</p>
     <div class="slider-row">
       <div class="field">
-        <label>Pump level <span class="val" id="dyn-pump-val">—</span></label>
+        <label for="dyn-pump">Pump level <span class="val" id="dyn-pump-val">—</span></label>
         <input type="range" id="dyn-pump" min="0.1" max="2" step="0.05" value="1.5">
       </div>
       <div class="field">
-        <label>Duration <span class="val" id="dyn-dur-val">—</span></label>
+        <label for="dyn-dur">Duration <span class="val" id="dyn-dur-val">—</span></label>
         <input type="range" id="dyn-dur" min="1" max="5" step="0.1" value="2">
       </div>
       <button class="run" onclick="runDynamics()">Solve →</button>
     </div>
     <div style="margin-top:16px;">
       <p class="chart-title">Upper‑level population N₂(t)</p>
-      <svg id="chart-dyn-n2" class="chart" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="chart-dyn-n2" role="img" aria-label="Upper level population over time" class="chart" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
     <div style="margin-top:18px;">
       <p class="chart-title">Output power P<sub>out</sub>(t)</p>
-      <svg id="chart-dyn-p" class="chart" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="chart-dyn-p" role="img" aria-label="Laser power over time" class="chart" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
   </section>
 
@@ -553,7 +553,7 @@ function buildParamGrid(){
   grid.innerHTML = FIELD_DEFS.map(f=>{
     const v = state.params[f.key];
     return `<div class="field">
-      <label>${f.label} <span class="val" id="lbl-${f.key}">${v}<span class="unit"> ${f.unit}</span></span></label>
+      <label for="rng-${f.key}">${f.label} <span class="val" id="lbl-${f.key}">${v}<span class="unit"> ${f.unit}</span></span></label>
       <input type="range" id="rng-${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"
         oninput="onParamChange('${f.key}', this.value)">
     </div>`;

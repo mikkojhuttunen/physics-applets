@@ -292,17 +292,20 @@
     <div class="controls-grid">
       <div class="ctrl">
         <div class="row1"><span class="name">Mirror 1 curvature R₁</span><span class="val" id="r1val"></span></div>
-        <input type="range" id="r1" min="-3" max="3" step="0.01" value="1">
+        <input type="range" aria-label="Mirror 1 radius (m)" id="r1" min="-3" max="3" step="0.0001" value="1">
+        <label>Mirror 1 radius (m) <input type="number" step="0.0001" id="r1Exact" style="width:7em"></label>
         <label class="flat"><input type="checkbox" id="flat1"> Flat mirror (R₁ = ∞)</label>
       </div>
       <div class="ctrl">
         <div class="row1"><span class="name">Mirror 2 curvature R₂</span><span class="val" id="r2val"></span></div>
-        <input type="range" id="r2" min="-3" max="3" step="0.01" value="1">
+        <input type="range" aria-label="Mirror 2 radius (m)" id="r2" min="-3" max="3" step="0.0001" value="1">
+        <label>Mirror 2 radius (m) <input type="number" step="0.0001" id="r2Exact" style="width:7em"></label>
         <label class="flat"><input type="checkbox" id="flat2"> Flat mirror (R₂ = ∞)</label>
       </div>
       <div class="ctrl wide">
         <div class="row1"><span class="name">Mirror separation L</span><span class="val" id="lval"></span></div>
-        <input type="range" id="lslide" min="0.05" max="3" step="0.01" value="1">
+        <input type="range" aria-label="Cavity length (m)" id="lslide" min="0.05" max="3" step="0.0001" value="1">
+        <label>Cavity length (m) <input type="number" step="0.0001" id="lslideExact" style="width:7em"></label>
       </div>
     </div>
     <p class="cavity-caption">Sign convention: R &gt; 0 means the mirror's centre of curvature lies inside the cavity (concave, focusing); R &lt; 0 is convex (defocusing). g<sub>i</sub> = 1 − L/R<sub>i</sub>. Wavelength is fixed at 632.8 nm (He‑Ne) — it sets the absolute scale of w₀ but never affects stability or the shape of the profile.</p>
@@ -311,14 +314,14 @@
   <div class="panel">
     <h2><span class="dot"></span>Cavity &amp; beam envelope <span id="configLabel" class="config-label"></span></h2>
     <div class="status-line"><span class="status-dot" id="statusDot"></span><span id="statusText"></span></div>
-    <svg class="diagram" id="cavitySvg" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg class="diagram" id="cavitySvg" role="img" aria-label="Cavity geometry and Gaussian envelope" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg"></svg>
     <p class="cavity-caption">Mirror bow is schematic (not to geometric scale) — it only signals concave / convex / flat. The shaded envelope is the 1/e² beam radius w(z); the dashed line marks the waist.</p>
   </div>
 
   <div class="two-col">
     <div class="panel">
       <h2><span class="dot"></span>Stability diagram</h2>
-      <svg class="diagram" id="stabSvg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg class="diagram" id="stabSvg" role="img" aria-label="Stability map of the two mirror g parameters" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"></svg>
       <p class="cavity-caption">Stable region: 0 ≤ g₁g₂ ≤ 1 (shaded). Drag the point to set R₁ and R₂ directly (L stays fixed) and watch the cavity above update. Marked points: plane‑parallel (1,1), confocal (0,0), concentric (−1,−1).</p>
     </div>
 
@@ -380,7 +383,7 @@
     { id:'plane',    label:'Plane‑parallel',      R1:Infinity, R2:Infinity, L:1.0 },
     { id:'confocal', label:'Confocal (symmetric)', R1:1.0,      R2:1.0,      L:1.0 },
     { id:'concentric', label:'Concentric (spherical)', R1:0.5,  R2:0.5,      L:1.0 },
-    { id:'hemi',     label:'Hemispherical',        R1:Infinity, R2:1.5,      L:1.0 },
+    { id:'hemi',     label:'Plane–concave',        R1:Infinity, R2:1.5,      L:1.0 },
     { id:'planoconcave', label:'Plano‑concave (He‑Ne)', R1:Infinity, R2:1.0, L:0.3 },
     { id:'concaveconvex', label:'Concave–convex',  R1:1.0,      R2:-1.0,     L:0.5 },
     { id:'unstable', label:'Unstable example',     R1:0.5,      R2:0.5,      L:2.0 },
@@ -445,10 +448,15 @@
     const M1 = mirrorM(R1raw), M2 = mirrorM(R2raw);
     const { A, B, C, D } = roundTrip(L);
     const m = (A+D)/2;
-    // 0 <= g1g2 <= 1  <=>  |m| <= 1 (using m = 2 g1 g2 - 1); include the boundary
-    // (confocal g1g2=0, concentric g1g2=1) as "stable" rather than unstable.
-    const stable = Math.abs(m) < 1 + 1e-9;
-    const atBoundary = Math.abs(Math.abs(m) - 1) < 1e-6;
+    const product = g1*g2;
+    const atBoundary = product === 0 || Math.abs(product-1) < 1e-12;
+    const stable = !atBoundary && product > 0 && product < 1;
+    const confocal = g1 === 0 && g2 === 0;
+    const boundaryText = confocal ? 'Confocal boundary: bounded rays (M = −I), no unique waist'
+      : product === 0 && (g1 === 1 || g2 === 1) ? 'Hemispherical limit: z_R → 0, linear drift'
+      : product === 0 ? 'Stability boundary: linear drift'
+      : g1 === 1 && g2 === 1 ? 'Plane-parallel boundary: linear drift'
+      : 'Concentric boundary: linear drift';
 
     let zR=null, zWaist=null, w0=null, marginal=false;
     if (stable){
@@ -483,7 +491,7 @@
       return w0*Math.sqrt(1+Math.pow((z-zWaist)/zR,2));
     }
 
-    return { R1:R1raw, R2:R2raw, L, lambda, g1, g2, A,B,C,D,m, stable, marginal, atBoundary, pointFocus, zR, zWaist, w0, w };
+    return { R1:R1raw, R2:R2raw, L, lambda, g1, g2, A,B,C,D,m, stable, marginal, boundaryText, atBoundary, pointFocus, zR, zWaist, w0, w };
   }
 
   // ---------- drawing: cavity + beam ----------
@@ -525,6 +533,10 @@
         t.textContent = 'w₀ = ' + fmtSI(st.w0);
         cavitySvg.appendChild(t);
       }
+    } else if (st.atBoundary) {
+      const t = el('text',{x:(xL+xR)/2, y:cy, 'text-anchor':'middle', fill:'var(--text)'});
+      t.textContent = st.boundaryText;
+      cavitySvg.appendChild(t);
     } else if (!st.stable) {
       // schematic diverging cone
       const grow = 46;
@@ -712,7 +724,7 @@
     matrixRow.appendChild(box);
 
     const rows = [];
-    rows.push(['g₁ · g₂', fmt(st.g1*st.g2,3), true]);
+    rows.push(['g₁ · g₂', fmt(st.g1*st.g2,5), true]);
     rows.push(['g₁, g₂', fmt(st.g1,3)+',  '+fmt(st.g2,3), false]);
     rows.push(['m = (A+D)/2', fmt(st.m,4), false]);
     if (st.stable && !st.marginal){
@@ -721,6 +733,8 @@
       rows.push(['waist position (from M1)', fmtSI(st.zWaist), false]);
       rows.push(['spot size at M1', fmtSI(st.w(0)), false]);
       rows.push(['spot size at M2', fmtSI(st.w(st.L)), false]);
+    } else if (st.atBoundary) {
+      rows.push(['mode size', 'no unique confined mode', false]);
     } else if (st.marginal) {
       rows.push(['mode size', st.pointFocus ? 'point focus at centre (ray optics)' : 'undetermined (C≈0)', false]);
     } else {
@@ -743,41 +757,51 @@
   // ---------- configuration naming ----------
   function classifyConfig(st){
     for (const p of NAMED_POINTS){
-      if (Math.abs(st.g1-p.g1) < SNAP_TOL && Math.abs(st.g2-p.g2) < SNAP_TOL) return p.label;
+      if (Math.abs(st.g1-p.g1) < 1e-12 && Math.abs(st.g2-p.g2) < 1e-12) return p.label;
     }
     function kind(R){ if (R===Infinity) return 'flat'; return R>0 ? 'concave' : 'convex'; }
     const k1 = kind(st.R1), k2 = kind(st.R2);
     const pair = [k1,k2].sort().join('-');
     let base;
     if (pair === 'flat-flat') base = 'plane-parallel cavity';
-    else if (pair === 'concave-flat') base = 'hemispherical (plano-concave) cavity';
+    else if (pair === 'concave-flat') base = 'plane–concave cavity';
     else if (pair === 'convex-flat') base = 'plano-convex cavity';
     else if (pair === 'concave-concave') base = 'concave–concave cavity';
     else if (pair === 'convex-convex') base = 'convex–convex cavity';
     else base = 'concave–convex cavity';
-    return st.stable ? base.charAt(0).toUpperCase()+base.slice(1) : 'Unstable '+base;
+    return st.stable || st.atBoundary ? base.charAt(0).toUpperCase()+base.slice(1) : 'Unstable '+base;
   }
 
+  const dimensions = [r1s,r2s,ls].map(slider => {
+    const field = document.getElementById(slider.id+'Exact');
+    field.min = slider.min;
+    field.max = slider.max;
+    field.addEventListener('change', () => {
+      if (field.value && field.checkValidity()) {
+        slider.value = field.value;
+        slider.dispatchEvent(new Event('input'));
+      }
+      update();
+    });
+    return {slider,field};
+  });
   function update(){
     r1s.disabled = flat1.checked;
     r2s.disabled = flat2.checked;
 
-    r1val.textContent = flat1.checked ? '∞' : parseFloat(r1s.value).toFixed(2)+' m';
-    r2val.textContent = flat2.checked ? '∞' : parseFloat(r2s.value).toFixed(2)+' m';
-    lval.textContent = parseFloat(ls.value).toFixed(2)+' m';
+    for (const {slider,field} of dimensions) {
+      field.disabled = slider.disabled;
+      field.value = slider === ls ? slider.value : effectiveR(+slider.value);
+    }
+    r1val.textContent = flat1.checked ? '∞' : effectiveR(+r1s.value).toFixed(4)+' m';
+    r2val.textContent = flat2.checked ? '∞' : effectiveR(+r2s.value).toFixed(4)+' m';
+    lval.textContent = parseFloat(ls.value).toFixed(4)+' m';
 
     const st = compute();
 
     statusDot.className = 'status-dot ' + (st.stable ? 'ok':'bad');
-    statusText.textContent = st.stable
-      ? (st.pointFocus
-          ? 'Concentric point focus — ray optics collapses the waist to a point'
-          : (st.marginal
-              ? 'At the stability boundary (marginal) — mode size undetermined by ray optics alone'
-              : (st.atBoundary
-                  ? 'Stable, right at the confocal/concentric boundary — very sensitive to misalignment'
-                  : 'Stable resonator — confined Gaussian mode exists')))
-      : 'Unstable resonator — no confined Gaussian mode';
+    statusText.textContent = st.atBoundary ? st.boundaryText + ' — not strictly stable'
+      : st.stable ? 'Strictly stable resonator' : 'Unstable resonator — no confined Gaussian mode';
     configLabel.textContent = classifyConfig(st);
 
     drawCavity(st);

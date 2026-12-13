@@ -88,7 +88,7 @@ details p{margin:8px 0}
           <button data-v="g" aria-pressed="true">Small-signal gain g₀ℓ</button>
           <button data-v="x" aria-pressed="false">Pump ratio x<sub>m</sub></button>
         </div>
-        <div class="hint" id="hMode"></div>
+        <div class="hint" id="hMode" role="status"></div>
       </div>
       <div class="ctl" id="ctlG">
         <label for="sG">Small-signal single-pass gain g₀ℓ = σN<sub>0</sub>ℓ: <span class="val" id="vG"></span></label>
@@ -103,6 +103,7 @@ details p{margin:8px 0}
       <div class="ctl">
         <label for="sA">Saturation power A<sub>b</sub>I<sub>s</sub>: <span class="val" id="vA"></span></label>
         <input id="sA" type="range" min="-2" max="4" step="0.01" value="1.36">
+        <label>A (W) <input id="exactA" type="number" min="0.01" max="10000" step="any"></label>
         <div class="hint">sets the power scale only; Nd:YAG with a 1 mm beam: ≈ 23 W</div>
       </div>
     </section>
@@ -111,6 +112,7 @@ details p{margin:8px 0}
       <div class="ctl">
         <label for="sLi">Internal loss per pass L<sub>i</sub>: <span class="val" id="vLi"></span></label>
         <input id="sLi" type="range" min="0" max="20" step="0.01" value="1">
+        <label>Base loss γᵦ per pass (adjusts Lᵢ at fixed ρ₁) <input id="exactB" type="number" step="any"></label>
         <div class="hint" id="hLi"></div>
       </div>
       <div class="ctl">
@@ -188,7 +190,7 @@ details p{margin:8px 0}
 
   function losses(){
     const Li = S.Li/100, R1 = S.R1/100;
-    const gi = -Math.log(1-Li), g1 = R1 >= 1 ? 0 : -Math.log(R1);
+    const gi = -Math.log1p(-Li), g1 = R1 >= 1 ? 0 : -Math.log(R1);
     return { Li, R1, gi, g1, gmin: g1/2 + gi };
   }
 
@@ -236,7 +238,7 @@ details p{margin:8px 0}
     if (a >= 1e-3) return (W*1e3).toPrecision(3)+' mW';
     return (W*1e6).toPrecision(3)+' µW';
   }
-  function pct(x){ const v = x*100; return (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toPrecision(2))+' %'; }
+  function pct(x){ const v = x*100; return (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toPrecision(3))+' %'; }
   function num(x){ return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x >= 1 ? x.toFixed(2) : x.toPrecision(3); }
 
   function prep(cv, aspect, minH){
@@ -250,7 +252,7 @@ details p{margin:8px 0}
     const raw = span/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p;
     return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p;
   }
-  function ticks(lo, hi, n){ const s = niceStep(hi-lo, n), a = []; for (let v = Math.ceil(lo/s)*s; v <= hi+1e-12; v += s) a.push(+v.toPrecision(10)); return a; }
+  function ticks(lo, hi, n){ if (!(hi > lo) || !Number.isFinite(hi-lo)) return []; const s = niceStep(hi-lo, n), a = []; for (let v = Math.ceil(lo/s)*s; v <= hi+s*1e-10 && a.length < 100; v += s) a.push(+v.toPrecision(10)); return a; }
   function frame(c, box, xs, ys, mx, my, o){
     c.save(); c.lineWidth = 1; c.strokeStyle = css('--grid'); c.fillStyle = css('--muted'); font(c, 11);
     ys.forEach(v => { const y = my(v); c.beginPath(); c.moveTo(box.x,y); c.lineTo(box.x+box.w,y); c.stroke();
@@ -451,9 +453,22 @@ details p{margin:8px 0}
     $('hT').textContent = 'ρ₂ = '+pct(1-d.T)+', γ₂ = '+d.g2.toFixed(4)+', s = γ₂/(γ₁ + 2γᵢ) = '+(d.gmin>0 ? (d.g2/(2*d.gmin)).toFixed(3) : '∞');
   }
 
+  $('exactA').onchange = e => {
+    if (e.target.value && e.target.checkValidity()) S.logA = Math.log10(+e.target.value);
+    sync(); render();
+  };
+  $('exactB').onchange = e => {
+    const b = +e.target.value;
+    const li = -100*Math.expm1(losses().g1/2-b);
+    if (b >= Number.EPSILON && li >= 0 && li <= 20) S.Li = li;
+    else alert('Use positive base loss with internal loss between 0 and 20%.');
+    sync(); render();
+  };
   function render(){
     const d = derive();
     $('ctlG').hidden = S.mode !== 'g'; $('ctlX').hidden = S.mode !== 'x';
+    $('exactA').value = +d.A.toPrecision(10);
+    $('exactB').value = +d.gmin.toPrecision(10);
     labels(d); reads(d); status(d); drawMain(d); drawNorm(d);
   }
 
@@ -470,7 +485,14 @@ details p{margin:8px 0}
 
   function bind(id, key){
     $(id).addEventListener('input', e => {
+      const previous = S[key];
       S[key] = parseFloat(e.target.value);
+      if (losses().gmin === 0) {
+        S[key] = previous;
+        sync();
+        $('hMode').textContent = 'Zero base loss is undefined. Increase internal loss or lower mirror reflectivity first.';
+        return;
+      }
       const L = losses();
       if (S.mode === 'g'){ S.logX = clamp(Math.log10(L.gmin > 0 ? Math.pow(10,S.logG)/L.gmin : 316), -0.3, 2.5); }
       else { S.logG = clamp(Math.log10(Math.pow(10,S.logX)*L.gmin), -3, 0.4); }
@@ -483,6 +505,18 @@ details p{margin:8px 0}
     const el = $(id);
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (key === 'mode' && b.dataset.v !== S.mode) {
+        const d = derive();
+        const toX = b.dataset.v === 'x';
+        const value = Math.log10(toX ? d.xm : d.g0l);
+        const slider = $(toX ? 'sX' : 'sG');
+        if (value < +slider.min - 1e-12 || value > +slider.max + 1e-12) {
+          $('hMode').textContent = 'Outside the other slider’s range. Adjust gain or losses first. Mode unchanged.';
+          return;
+        }
+        S[toX ? 'logX' : 'logG'] = value;
+        sync();
+      }
       S[key] = b.dataset.v;
       el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       render();

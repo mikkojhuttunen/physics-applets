@@ -184,7 +184,7 @@
           <span class="master-label">target peak intensity</span>
           <span class="master-val" id="master_val"></span>
         </div>
-        <input type="range" class="master" id="master" min="6" max="30" step="0.02">
+        <input type="range" class="master" aria-label="Target peak intensity (log10 W/cm²)" id="master" min="6" max="30" step="0.02">
         <div class="master-sci" id="master_sci"></div>
         <div class="ladder" id="ladder"></div>
         <div class="need-line" id="need_line"></div>
@@ -203,7 +203,7 @@
       </div>
 
       <div class="plot-panel">
-        <svg id="plot" viewBox="0 0 900 580" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="plot" role="img" aria-label="Laser field and intensity scales" viewBox="0 0 900 580" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
       <div class="desc-panel">
