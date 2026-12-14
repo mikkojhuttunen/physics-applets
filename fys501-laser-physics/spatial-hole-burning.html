@@ -29,6 +29,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-appl
 h1{font-size:1.25rem;margin:0 0 2px;font-weight:650}
 .sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+.overlap{margin-bottom:14px}
+.overlap .controls{margin:12px 0 0}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px;margin-bottom:14px}
 .ctl label,.ctl .lab{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
 .ctl .val{color:var(--fg);font-variant-numeric:tabular-nums;font-weight:600}
@@ -55,7 +57,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
 <body>
 <div class="wrap">
   <h1>Spatial hole burning in a standing-wave cavity</h1>
-  <p class="sub">FYS.501 Laser Physics · Ch. 4 · intensity I(z) and saturated inversion N(z) = N₀ / [1 + I(z)/I<sub>sat</sub>]</p>
+  <p class="sub">FYS.501 · Ch. 4, Reasons for Multimode Oscillation. Compare where inversion remains in linear and ring cavities at the same mean intensity.</p>
 
   <div class="card controls">
     <div class="ctl">
@@ -66,31 +68,39 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
       </div>
     </div>
     <div class="ctl">
-      <span class="lab">Gain medium position</span>
-      <div class="seg" id="segPos">
-        <button data-v="centre" aria-pressed="true">Centre</button>
-        <button data-v="mirror" aria-pressed="false">Near mirror</button>
-        <button data-v="fill" aria-pressed="false">Fills cavity</button>
-      </div>
-    </div>
-    <div class="ctl">
       <label for="sS">Saturation parameter S = I₀/I<sub>sat</sub> (mode q): <span class="val" id="vS"></span></label>
       <input id="sS" type="range" min="-1" max="2" step="0.01" value="0.7">
     </div>
     <div class="ctl">
-      <label for="sQ">Mode number q: <span class="val" id="vQ"></span></label>
-      <input id="sQ" type="range" min="1" max="40" step="1" value="16">
-    </div>
-    <div class="ctl">
-      <label class="switch"><input type="checkbox" id="cTwo"> Switch on a second mode q + Δq</label>
-      <label for="sDq" style="margin-top:8px">Δq: <span class="val" id="vDq"></span></label>
-      <input id="sDq" type="range" min="1" max="8" step="1" value="1">
-    </div>
-    <div class="ctl">
-      <label for="sS2">Second-mode strength S₂: <span class="val" id="vS2"></span></label>
-      <input id="sS2" type="range" min="-1" max="2" step="0.01" value="0.7" disabled>
+      <label class="switch"><input type="checkbox" id="cTwo"> Switch on a second mode</label>
     </div>
   </div>
+
+  <details class="card overlap">
+    <summary>Adjust mode overlap</summary>
+    <div class="controls">
+      <div class="ctl">
+        <span class="lab">Gain medium position</span>
+        <div class="seg" id="segPos">
+          <button data-v="centre" aria-pressed="true">Centre</button>
+          <button data-v="mirror" aria-pressed="false">Near mirror</button>
+          <button data-v="fill" aria-pressed="false">Fills cavity</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label for="sQ">Mode number q: <span class="val" id="vQ"></span></label>
+        <input id="sQ" type="range" min="1" max="40" step="1" value="16">
+      </div>
+      <div class="ctl">
+        <label for="sDq">Mode separation Δq: <span class="val" id="vDq"></span></label>
+        <input id="sDq" type="range" min="1" max="8" step="1" value="1">
+      </div>
+      <div class="ctl" id="second-strength" hidden>
+        <label for="sS2">Second-mode strength S₂: <span class="val" id="vS2"></span></label>
+        <input id="sS2" type="range" min="-1" max="2" step="0.01" value="0.7" disabled>
+      </div>
+    </div>
+  </details>
 
   <div class="plotbox"><canvas id="c1" role="img" aria-label="Standing wave intensity along the cavity"></canvas></div>
   <div class="plotbox"><canvas id="c2" role="img" aria-label="Population inversion in the gain region"></canvas></div>
@@ -171,6 +181,7 @@ function update(){
   $('vS2').textContent = fmtS(p.S2);
   $('vQ').textContent = p.q;
   $('vDq').textContent = p.dq + '  (q₂ = ' + (p.q+p.dq) + ')';
+  $('second-strength').hidden = !p.two;
   $('sS2').disabled = !p.two;
   draw(p);
 }

@@ -34,7 +34,7 @@ h1{font-size:1.25rem;margin:0 0 2px;font-weight:650}
 .btn{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;font-size:.84rem;padding:5px 10px;border-radius:8px;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
 .btn:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:12px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 270px),1fr));gap:12px;margin-bottom:12px}
 .grp{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--gc,var(--accent));border-radius:12px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:11px}
 .grp h2{margin:0;font-size:.95rem;font-weight:650;color:var(--gc,var(--accent))}
 .grp.med{--gc:var(--opt)}
@@ -69,27 +69,17 @@ canvas{display:block;width:100%}
 details{margin-top:14px;color:var(--muted);font-size:.88rem}
 summary{cursor:pointer;color:var(--fg)}
 details p{margin:8px 0}
+.advanced > :not(summary){margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Optimum output coupling</h1>
-  <p class="sub">FYS.501 Laser Physics · Ch. 4, Sect. 4.2.5 · CW output power of a four-level laser against output-mirror transmission</p>
-  <div class="eq">P<sub>out</sub> = (γ₂/2) A<sub>b</sub>I<sub>s</sub> [ x<sub>m</sub>/(1+s) − 1 ], &nbsp; s = γ₂/(γ₁+2γ<sub>i</sub>), &nbsp; x<sub>m</sub> = P/P<sub>th</sub><sup>min</sup> &nbsp;⇒&nbsp; s<sub>opt</sub> = √x<sub>m</sub> − 1, &nbsp; P<sub>out</sub><sup>max</sup> = (γ₁/2 + γ<sub>i</sub>) A<sub>b</sub>I<sub>s</sub> (√x<sub>m</sub> − 1)²</div>
-
-  <div class="presets" id="presets"><span class="lab">Presets:</span></div>
+  <p class="sub">FYS.501 Laser Physics · Ch. 4, Sect. 4.2.5 · Vary the output-mirror transmission. Does more transmission always give more output power?</p>
 
   <div class="groups">
     <section class="grp med">
       <h2>Gain (pumping)</h2>
-      <div class="ctl">
-        <span class="lab">Specify the pumping as</span>
-        <div class="seg" id="segMode">
-          <button data-v="g" aria-pressed="true">Small-signal gain g₀ℓ</button>
-          <button data-v="x" aria-pressed="false">Pump ratio x<sub>m</sub></button>
-        </div>
-        <div class="hint" id="hMode" role="status"></div>
-      </div>
       <div class="ctl" id="ctlG">
         <label for="sG">Small-signal single-pass gain g₀ℓ = σN<sub>0</sub>ℓ: <span class="val" id="vG"></span></label>
         <input id="sG" type="range" min="-3" max="0.4" step="0.001" value="-0.82">
@@ -100,28 +90,6 @@ details p{margin:8px 0}
         <input id="sX" type="range" min="-0.3" max="2.5" step="0.001" value="1">
         <div class="hint" id="hX"></div>
       </div>
-      <div class="ctl">
-        <label for="sA">Saturation power A<sub>b</sub>I<sub>s</sub>: <span class="val" id="vA"></span></label>
-        <input id="sA" type="range" min="-2" max="4" step="0.01" value="1.36">
-        <label>A (W) <input id="exactA" type="number" min="0.01" max="10000" step="any"></label>
-        <div class="hint">sets the power scale only; Nd:YAG with a 1 mm beam: ≈ 23 W</div>
-      </div>
-    </section>
-    <section class="grp loss">
-      <h2>Unavoidable losses</h2>
-      <div class="ctl">
-        <label for="sLi">Internal loss per pass L<sub>i</sub>: <span class="val" id="vLi"></span></label>
-        <input id="sLi" type="range" min="0" max="20" step="0.01" value="1">
-        <label>Base loss γᵦ per pass (adjusts Lᵢ at fixed ρ₁) <input id="exactB" type="number" step="any"></label>
-        <div class="hint" id="hLi"></div>
-      </div>
-      <div class="ctl">
-        <label for="sR1">Back-mirror reflectivity ρ₁: <span class="val" id="vR1"></span></label>
-        <input id="sR1" type="range" min="90" max="100" step="0.01" value="99.9">
-        <div class="hint" id="hR1"></div>
-      </div>
-      <div class="hint" id="hMin" style="margin-top:-2px"></div>
-    </section>
     <section class="grp oc">
       <h2>Your output coupler</h2>
       <div class="ctl">
@@ -142,10 +110,6 @@ details p{margin:8px 0}
   <div class="plotbox">
     <div class="head">
       <h3>Output power against output coupling</h3>
-      <div class="seg" id="segAx">
-        <button data-v="T" aria-pressed="true">T = 1 − ρ₂</button>
-        <button data-v="g" aria-pressed="false">γ₂ = −ln ρ₂</button>
-      </div>
     </div>
     <p class="cap">Small T: the photons stay inside and are lost to the internal loss. Large T: the gain saturates less, but threshold rises until lasing stops. The optimum lies between.</p>
     <div class="legend">
@@ -157,14 +121,59 @@ details p{margin:8px 0}
     <canvas id="cMain" role="img" aria-label="Output power as a function of output-mirror transmission, with the optimum marked"></canvas>
   </div>
 
-  <div class="plotbox">
-    <h3>How critical is the choice? Normalised curves</h3>
-    <p class="cap">P<sub>out</sub>/P<sub>out</sub><sup>max</sup> against γ₂/γ₂<sup>opt</sup> on a log axis, for several pump ratios. Close to threshold the peak is narrow; far above threshold it is broad and flat.</p>
-    <canvas id="cNorm" role="img" aria-label="Normalised output power against normalised output coupling for several pump ratios"></canvas>
-  </div>
+  <details class="advanced">
+    <summary>Presets and cavity parameters</summary>
+    <div class="presets" id="presets"></div>
+    <div class="groups">
+      <section class="grp med">
+        <h2>Pump and power scale</h2>
+        <div class="ctl">
+          <span class="lab">Specify the pumping as</span>
+          <div class="seg" id="segMode">
+            <button data-v="g" aria-pressed="true">Small-signal gain g₀ℓ</button>
+            <button data-v="x" aria-pressed="false">Pump ratio x<sub>m</sub></button>
+          </div>
+          <div class="hint" id="hMode" role="status"></div>
+        </div>
+        <div class="ctl">
+          <label for="exactA">Saturation power A<sub>b</sub>I<sub>s</sub> (W)</label>
+          <input id="exactA" type="number" min="0.01" max="10000" step="any">
+        </div>
+      </section>
+      <section class="grp loss">
+        <h2>Unavoidable losses</h2>
+        <div class="ctl">
+          <label for="sLi">Internal loss per pass L<sub>i</sub>: <span class="val" id="vLi"></span></label>
+          <input id="sLi" type="range" min="0" max="20" step="0.01" value="1">
+          <label>Base loss γᵦ per pass (adjusts Lᵢ at fixed ρ₁) <input id="exactB" type="number" step="any"></label>
+          <div class="hint" id="hLi"></div>
+        </div>
+        <div class="ctl">
+          <label for="sR1">Back-mirror reflectivity ρ₁: <span class="val" id="vR1"></span></label>
+          <input id="sR1" type="range" min="90" max="100" step="0.01" value="99.9">
+          <div class="hint" id="hR1"></div>
+        </div>
+        <div class="hint" id="hMin" style="margin-top:-2px"></div>
+      </section>
+    </div>
+  </details>
+
+  <details class="advanced" id="extra-plots">
+    <summary>Normalised curves and plot options</summary>
+    <div class="seg" id="segAx">
+      <button data-v="T" aria-pressed="true">T = 1 − ρ₂</button>
+      <button data-v="g" aria-pressed="false">γ₂ = −ln ρ₂</button>
+    </div>
+    <div class="plotbox">
+      <h3>How critical is the choice? Normalised curves</h3>
+      <p class="cap">P<sub>out</sub>/P<sub>out</sub><sup>max</sup> against γ₂/γ₂<sup>opt</sup> on a log axis, for several pump ratios. Close to threshold the peak is narrow; far above threshold it is broad and flat.</p>
+      <canvas id="cNorm" role="img" aria-label="Normalised output power against normalised output coupling for several pump ratios"></canvas>
+    </div>
+  </details>
 
   <details>
     <summary>Model and notation</summary>
+    <div class="eq">P<sub>out</sub> = (γ₂/2) A<sub>b</sub>I<sub>s</sub> [ x<sub>m</sub>/(1+s) − 1 ], &nbsp; s = γ₂/(γ₁+2γ<sub>i</sub>), &nbsp; x<sub>m</sub> = P/P<sub>th</sub><sup>min</sup> &nbsp;⇒&nbsp; s<sub>opt</sub> = √x<sub>m</sub> − 1, &nbsp; P<sub>out</sub><sup>max</sup> = (γ₁/2 + γ<sub>i</sub>) A<sub>b</sub>I<sub>s</sub> (√x<sub>m</sub> − 1)²</div>
     <p>Space-independent rate-equation model of a four-level, homogeneously broadened laser (Ch. 4). Per-pass logarithmic losses γ<sub>i</sub> = −ln(1 − L<sub>i</sub>), γ₁ = −ln ρ₁, γ₂ = −ln ρ₂, and total loss per pass γ = γ<sub>i</sub> + (γ₁ + γ₂)/2. Above threshold the output power is P<sub>out</sub> = (γ₂/2) A<sub>b</sub>I<sub>s</sub>(R<sub>p</sub>/R<sub>cp</sub> − 1) (Eq. 4.26).</p>
     <p>Since R<sub>cp</sub> ∝ γ, the pump ratio is R<sub>p</sub>/R<sub>cp</sub> = g₀ℓ/γ, where g₀ℓ = σN<sub>0</sub>ℓ is the single-pass gain the medium would have with no lasing (N<sub>0</sub> = R<sub>p</sub>τ). With γ₂ = 0 the threshold is lowest, so x<sub>m</sub> = P/P<sub>th</sub><sup>min</sup> = g₀ℓ/(γ₁/2 + γ<sub>i</sub>). Setting dP<sub>out</sub>/ds = 0 gives s<sub>opt</sub> = √x<sub>m</sub> − 1 (Eq. 4.36). At the optimum the clamped gain equals γ = √(g₀ℓ·γ<sub>min</sub>), the geometric mean of the small-signal gain and the unavoidable loss.</p>
     <p>The dashed curve is the total power drawn from the inversion by stimulated emission, A<sub>b</sub>I<sub>s</sub>(g₀ℓ − γ). A fraction γ₂/(2γ) of it (the output coupling efficiency η<sub>out</sub>) leaves through the output coupler; the rest is dissipated in the internal loss and the back mirror. The extracted power is largest for T → 0, but then none of it comes out.</p>
@@ -443,7 +452,6 @@ details p{margin:8px 0}
     $('vX').textContent = num(d.xm);
     $('hX').textContent = 'corresponds to g₀ℓ = '+d.g0l.toPrecision(3);
     $('hMode').textContent = S.mode === 'g' ? 'Fixed pump: changing the losses changes xₘ.' : 'Fixed xₘ: changing the losses rescales g₀ℓ.';
-    $('vA').textContent = fmtP(d.A);
     $('vLi').textContent = S.Li.toFixed(2)+' %';
     $('hLi').textContent = 'γᵢ = −ln(1 − Lᵢ) = '+d.gi.toFixed(4);
     $('vR1').textContent = S.R1.toFixed(2)+' %';
@@ -469,11 +477,12 @@ details p{margin:8px 0}
     $('ctlG').hidden = S.mode !== 'g'; $('ctlX').hidden = S.mode !== 'x';
     $('exactA').value = +d.A.toPrecision(10);
     $('exactB').value = +d.gmin.toPrecision(10);
-    labels(d); reads(d); status(d); drawMain(d); drawNorm(d);
+    labels(d); reads(d); status(d); drawMain(d);
+    if ($('extra-plots').open) drawNorm(d);
   }
 
   function sync(){
-    $('sG').value = S.logG; $('sX').value = S.logX; $('sA').value = S.logA;
+    $('sG').value = S.logG; $('sX').value = S.logX;
     $('sLi').value = S.Li; $('sR1').value = S.R1; $('sT').value = S.logT;
   }
   function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
@@ -499,7 +508,7 @@ details p{margin:8px 0}
       sync(); render();
     });
   }
-  bind('sG','logG'); bind('sX','logX'); bind('sA','logA'); bind('sLi','Li'); bind('sR1','R1'); bind('sT','logT');
+  bind('sG','logG'); bind('sX','logX'); bind('sLi','Li'); bind('sR1','R1'); bind('sT','logT');
 
   function segBind(id, key){
     const el = $(id);
@@ -544,6 +553,9 @@ details p{margin:8px 0}
     const d = derive();
     S.logT = clamp(Math.log10(100*(d.lases ? 0.5*d.Topt : 0.01)), -2, 1.975);
   }
+  $('extra-plots').addEventListener('toggle', e => {
+    if (e.target.open) drawNorm(derive());
+  });
   applyPreset(PRESETS[0]); sync(); render();
 
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 80); });

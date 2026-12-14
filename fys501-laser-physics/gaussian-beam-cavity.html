@@ -113,6 +113,7 @@
     padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
   }
+  summary { cursor: pointer; margin: 8px 0; }
   .presets::-webkit-scrollbar { height: 5px; }
   .presets::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 4px; }
   .preset-btn {
@@ -279,13 +280,8 @@
 
   <header>
     <h1>Gaussian beam propagation in optical cavities</h1>
-    <div class="sub">Round-trip <strong>ABCD</strong> matrices build the propagator; the self-consistent complex beam parameter <em>q</em> is solved from it directly, the way you'd do it for a real resonator &mdash; for FYS.501 Laser Physics. Configurations follow the standard types on <a href="https://en.wikipedia.org/wiki/Optical_cavity" target="_blank" rel="noopener">Wikipedia's optical cavity page</a>.</div>
+    <div class="sub">FYS.501 · Ch. 3, Stability Condition. With one mirror flat, move the curved mirror radius through L and watch the stability point.</div>
   </header>
-
-  <div class="panel">
-    <h2><span class="dot"></span>Cavity type</h2>
-    <div class="presets" id="presets"></div>
-  </div>
 
   <div class="panel">
     <h2><span class="dot"></span>Mirrors &amp; spacing</h2>
@@ -293,21 +289,30 @@
       <div class="ctrl">
         <div class="row1"><span class="name">Mirror 1 curvature R₁</span><span class="val" id="r1val"></span></div>
         <input type="range" aria-label="Mirror 1 radius (m)" id="r1" min="-3" max="3" step="0.0001" value="1">
-        <label>Mirror 1 radius (m) <input type="number" step="0.0001" id="r1Exact" style="width:7em"></label>
         <label class="flat"><input type="checkbox" id="flat1"> Flat mirror (R₁ = ∞)</label>
       </div>
       <div class="ctrl">
         <div class="row1"><span class="name">Mirror 2 curvature R₂</span><span class="val" id="r2val"></span></div>
         <input type="range" aria-label="Mirror 2 radius (m)" id="r2" min="-3" max="3" step="0.0001" value="1">
-        <label>Mirror 2 radius (m) <input type="number" step="0.0001" id="r2Exact" style="width:7em"></label>
         <label class="flat"><input type="checkbox" id="flat2"> Flat mirror (R₂ = ∞)</label>
       </div>
       <div class="ctrl wide">
         <div class="row1"><span class="name">Mirror separation L</span><span class="val" id="lval"></span></div>
         <input type="range" aria-label="Cavity length (m)" id="lslide" min="0.05" max="3" step="0.0001" value="1">
-        <label>Cavity length (m) <input type="number" step="0.0001" id="lslideExact" style="width:7em"></label>
       </div>
     </div>
+    <details>
+      <summary>Enter exact dimensions</summary>
+      <div class="controls-grid">
+        <label>Mirror 1 radius (m) <input type="number" step="0.0001" id="r1Exact" style="width:7em"></label>
+        <label>Mirror 2 radius (m) <input type="number" step="0.0001" id="r2Exact" style="width:7em"></label>
+        <label>Cavity length (m) <input type="number" step="0.0001" id="lslideExact" style="width:7em"></label>
+      </div>
+    </details>
+    <details>
+      <summary>Cavity presets</summary>
+      <div class="presets" id="presets"></div>
+    </details>
     <p class="cavity-caption">Sign convention: R &gt; 0 means the mirror's centre of curvature lies inside the cavity (concave, focusing); R &lt; 0 is convex (defocusing). g<sub>i</sub> = 1 − L/R<sub>i</sub>. Wavelength is fixed at 632.8 nm (He‑Ne) — it sets the absolute scale of w₀ but never affects stability or the shape of the profile.</p>
   </div>
 
@@ -322,7 +327,7 @@
     <div class="panel">
       <h2><span class="dot"></span>Stability diagram</h2>
       <svg class="diagram" id="stabSvg" role="img" aria-label="Stability map of the two mirror g parameters" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"></svg>
-      <p class="cavity-caption">Stable region: 0 ≤ g₁g₂ ≤ 1 (shaded). Drag the point to set R₁ and R₂ directly (L stays fixed) and watch the cavity above update. Marked points: plane‑parallel (1,1), confocal (0,0), concentric (−1,−1).</p>
+      <p class="cavity-caption">Strictly stable region: 0 &lt; g₁g₂ &lt; 1 (shaded interior). The edges are stability boundaries. Drag the point to set R₁ and R₂ directly (L stays fixed) and watch the cavity above update. Marked points: plane‑parallel (1,1), confocal (0,0), concentric (−1,−1).</p>
     </div>
 
     <div class="panel">
@@ -383,7 +388,8 @@
     { id:'plane',    label:'Plane‑parallel',      R1:Infinity, R2:Infinity, L:1.0 },
     { id:'confocal', label:'Confocal (symmetric)', R1:1.0,      R2:1.0,      L:1.0 },
     { id:'concentric', label:'Concentric (spherical)', R1:0.5,  R2:0.5,      L:1.0 },
-    { id:'hemi',     label:'Plane–concave',        R1:Infinity, R2:1.5,      L:1.0 },
+    { id:'planar',   label:'Plane–concave',        R1:1.5,      R2:Infinity, L:1.0 },
+    { id:'hemi',     label:'Hemispherical limit',  R1:1.0,      R2:Infinity, L:1.0 },
     { id:'planoconcave', label:'Plano‑concave (He‑Ne)', R1:Infinity, R2:1.0, L:0.3 },
     { id:'concaveconvex', label:'Concave–convex',  R1:1.0,      R2:-1.0,     L:0.5 },
     { id:'unstable', label:'Unstable example',     R1:0.5,      R2:0.5,      L:2.0 },
@@ -812,7 +818,7 @@
   [r1s,r2s,ls].forEach(i=> i.addEventListener('input', ()=>{ markActivePreset(null); update(); }));
   [flat1,flat2].forEach(i=> i.addEventListener('change', ()=>{ markActivePreset(null); update(); }));
 
-  applyPreset(presets[1]); // start on confocal, a classic textbook case
+  applyPreset(presets.find(p => p.id === 'planar'));
 })();
 </script>
 <script src="../assets/js/course-back.js" defer></script>
