@@ -209,7 +209,7 @@ function draw(p){
   $('rUn').textContent = (100*Nm).toFixed(1)+' %';
   $('rUnS').textContent = 'left in the gain medium';
   $('rRing').textContent = (100*etaRing).toFixed(1)+' %';
-  $('rRingS').textContent = p.ring ? 'this is the ring cavity' : 'linear cavity extracts '+(100*(eta-etaRing)).toFixed(1)+' points less';
+  $('rRingS').textContent = p.ring ? 'this is the ring cavity' : 'linear cavity extracts '+(100*(etaRing-eta)).toFixed(1)+' percentage points less';
   const ratio = G2/G1;
   $('rG').textContent = '×'+ratio.toFixed(3);
   $('rGS').textContent = 'G₁ = '+G1.toFixed(3)+', G₂ = '+G2.toFixed(3)+(p.two ? '' : ' (weak probe)');
@@ -217,13 +217,13 @@ function draw(p){
   // message
   let msg;
   if(p.ring){
-    msg = 'Ring cavity: the travelling wave has a flat intensity, so the inversion is depleted uniformly. There are no nodes and no unused inversion, and G₁ = G₂ exactly. A second mode gains nothing from the pattern, so a homogeneously broadened ring laser runs single-mode.';
+    msg = 'Ring cavity: the travelling wave has a flat intensity, so the inversion is depleted uniformly. Inversion remains, but there are no standing-wave nodes that give a second mode extra gain. In this model G₁ = G₂.';
   } else if(ratio > 1.02){
     msg = 'The antinodes of mode q+Δq fall where mode q has its nodes, so a mode at q+Δq sees '+((ratio-1)*100).toFixed(1)+' % more gain than mode q does itself. It can reach threshold on the inversion mode q leaves unused, which is why a homogeneously broadened laser can still run multimode.'+(p.two ? ' With both modes on, the extracted fraction rises from '+(100*eta1).toFixed(1)+' % to '+(100*eta).toFixed(1)+' %.' : '');
   } else if(ratio < 0.98){
     msg = 'Inside this gain region the second mode sits mostly on the nodes-and-antinodes of the first, so it sees less gain than mode q and cannot exploit the leftover inversion.';
   } else {
-    msg = 'The two mode patterns almost coincide inside this gain region (small Δq, or a medium close to the mirror where every mode has a node). The second mode finds no leftover inversion, so spatial hole burning does not favour multimode operation here.';
+    msg = 'The two mode patterns almost coincide inside this gain region (small Δq, or a medium close to the mirror where every mode has a node). The second mode sees about the same gain as the first, so spatial hole burning gives it little advantage here.';
   }
   if(!p.ring && p.S1 < 0.3 && !p.two) msg += ' At small S the holes are shallow, so the effect is weak; raise S.';
   $('msg').textContent = msg;
@@ -294,7 +294,7 @@ function draw(p){
   // legend
   d.textBaseline = 'middle'; let lx2 = f2.m.l+8;
   const leg2 = (col, al, txt) => { d.globalAlpha = al; d.fillStyle = col; d.fillRect(lx2, 6, 14, 9); d.globalAlpha = 1; d.fillStyle = css('--muted'); d.textAlign = 'left'; d.fillText(txt, lx2+19, 11); lx2 += 19 + d.measureText(txt).width + 16; };
-  leg2(css('--unused'), 0.6, 'unused inversion (nodes)');
+  leg2(css('--unused'), 0.6, 'remaining inversion');
   leg2(css('--depl'), 0.35, 'extracted');
   if(b-a < 0.9){ d.fillStyle = css('--muted'); d.textAlign = 'center'; d.textBaseline = 'top'; const cx = a>0.1 ? (0+ (a>0 ? a : 0))/2 : (b+1)/2; d.fillText('no gain medium', f2.X(cx), f2.m.t+30); }
   d.fillStyle = css('--fg'); d.fillRect(f2.m.l-3, f2.m.t, 3, f2.h-f2.m.t-f2.m.b); d.fillRect(f2.w-f2.m.r, f2.m.t, 3, f2.h-f2.m.t-f2.m.b);
