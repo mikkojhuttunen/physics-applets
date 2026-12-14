@@ -188,19 +188,27 @@ function update(){
 
 function draw(p){
   const [a,b] = p.reg, M = 3000;
-  let sumN=0, sumI=0, sumN1=0, s1=0, s2=0, s1N=0, s2N=0;
+  // Average each standing wave over the selected gain region, not over the full cavity.
+  function meanStandingIntensity(q, strength){
+    const k = 2*q*Math.PI;
+    return strength/2 * (1 - (Math.sin(k*b)-Math.sin(k*a))/(k*(b-a)));
+  }
+  const ringI1 = meanStandingIntensity(p.q, p.S1);
+  const ringI2 = p.two ? meanStandingIntensity(p.q+p.dq, p.S2) : 0;
+  let sumN=0, sumN1=0, s1=0, s2=0, s1N=0, s2N=0;
   for(let i=0;i<M;i++){
     const z = a + (b-a)*(i+0.5)/M;
-    let I, sn1, sn2 = 0, I1;
+    let I, I1;
     const c1 = Math.pow(Math.sin(p.q*Math.PI*z),2), c2 = Math.pow(Math.sin((p.q+p.dq)*Math.PI*z),2);
-    if(p.ring){ I1 = p.S1/2; I = I1 + (p.two ? p.S2/2 : 0); }
+    if(p.ring){ I1 = ringI1; I = ringI1 + ringI2; }
     else { I1 = p.S1*c1; I = I1 + (p.two ? p.S2*c2 : 0); }
     const N = 1/(1+I);
-    sumN += N; sumI += I; sumN1 += 1/(1+I1);
+    sumN += N; sumN1 += 1/(1+I1);
     const w1 = p.ring ? 1 : c1, w2 = p.ring ? 1 : c2;
     s1 += w1; s2 += w2; s1N += w1*N; s2N += w2*N;
   }
-  const Nm = sumN/M, Im = sumI/M, N1m = sumN1/M;
+  const Nm = sumN/M, N1m = sumN1/M;
+  const Im = ringI1 + ringI2;
   const eta = 1-Nm, eta1 = 1-N1m, etaRing = Im/(1+Im);
   const G1 = s1N/s1, G2 = s2N/s2;
 
@@ -234,7 +242,7 @@ function draw(p){
   for(let i=0;i<=NP;i++){
     const z = i/NP; zs.push(z);
     let i1, i2 = 0;
-    if(p.ring){ i1 = p.S1/2; if(p.two) i2 = p.S2/2; }
+    if(p.ring){ i1 = ringI1; i2 = ringI2; }
     else { i1 = p.S1*Math.pow(Math.sin(p.q*Math.PI*z),2); if(p.two) i2 = p.S2*Math.pow(Math.sin((p.q+p.dq)*Math.PI*z),2); }
     I1a.push(i1); I2a.push(i2); Itot.push(i1+i2); ymax = Math.max(ymax, i1+i2);
   }
