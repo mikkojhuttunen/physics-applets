@@ -40,6 +40,7 @@ canvas{display:block;width:100%}
 details{margin-top:16px;color:var(--text-dim);font-size:var(--fs-body)}
 summary{cursor:pointer;color:var(--text)}
 details p{margin:8px 0}
+.optics .controls{margin-top:8px}
 @media (max-width:760px){
   .grid2{grid-template-columns:1fr}
   .tabs button{font-size:var(--fs-small);padding:8px 4px;white-space:normal}
@@ -62,19 +63,24 @@ details p{margin:8px 0}
         <input id="sD" type="range" min="-5" max="-0.3" step="0.005" value="-3">
         <label>Spacing (m) <input type="number" id="exactD" min="0.00001" max="0.5" step="any"></label>
       </div>
-      <div class="ctrl">
-        <label for="sN"><span>Refractive index n</span> <span class="val" id="vN"></span></label>
-        <input id="sN" type="range" min="1" max="3.6" step="0.01" value="1.45">
-      </div>
-      <div class="ctrl">
-        <label for="sTh"><span>Internal angle θ<sub>t</sub></span> <span class="val" id="vTh"></span></label>
-        <input id="sTh" type="range" min="0" max="40" step="0.5" value="0">
-      </div>
-      <div class="ctrl">
-        <label for="sL"><span>Wavelength λ₀</span> <span class="val" id="vL"></span></label>
-        <input id="sL" type="range" min="400" max="2000" step="1" value="1064">
-      </div>
     </div>
+    <details class="optics">
+      <summary>Optical medium and wavelength</summary>
+      <div class="controls">
+        <div class="ctrl">
+          <label for="sN"><span>Refractive index n</span> <span class="val" id="vN"></span></label>
+          <input id="sN" type="range" min="1" max="3.6" step="0.01" value="1.45">
+        </div>
+        <div class="ctrl">
+          <label for="sTh"><span>Internal angle θ<sub>t</sub></span> <span class="val" id="vTh"></span></label>
+          <input id="sTh" type="range" min="0" max="40" step="0.5" value="0">
+        </div>
+        <div class="ctrl">
+          <label for="sL"><span>Wavelength λ₀</span> <span class="val" id="vL"></span></label>
+          <input id="sL" type="range" min="400" max="2000" step="1" value="1064">
+        </div>
+      </div>
+    </details>
     <div class="presets">
       <span class="lab">Examples:</span>
       <button class="btn small" data-p="plate">Uncoated glass plate</button>

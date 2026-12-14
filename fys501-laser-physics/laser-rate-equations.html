@@ -57,12 +57,12 @@
   .tab{
     flex:1; text-align:center; padding:12px 10px 13px; cursor:pointer; user-select:none;
     font-family:var(--font-display); font-size:16px; color:var(--text-dim);
-    border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s ease;
+    background:transparent; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s ease;
   }
-  .tab[aria-selected="true"]{color:var(--text); border-bottom-color:var(--sys);}
+  .tab[aria-pressed="true"]{color:var(--text); border-bottom-color:var(--sys);}
   .tab .sub{display:block; font-family:var(--font-body); font-size:11.5px; margin-top:2px; letter-spacing:.02em;}
 
-  section.card{
+  .card{
     background:var(--surface); border:1px solid var(--border); border-radius:8px;
     padding:20px; margin-bottom:16px;
   }
@@ -141,16 +141,16 @@
   <header class="page">
     <p class="kicker">Laser physics — rate‑equation solver</p>
     <h1>Three‑level vs four‑level lasing</h1>
-    <p class="lede">Set a pump power, watch the level populations and the cavity photon field solve themselves — as a steady state across a power sweep, and as a real time‑domain integration. Ruby (3‑level) and Nd:YAG (4‑level) are preloaded as realistic presets; every parameter is yours to change.</p>
+    <p class="lede">Compare Ruby and Nd:YAG. Find the pump threshold on each graph and see how the upper-level population changes once lasing starts.</p>
   </header>
 
-  <div class="tabs" role="tablist">
-    <div class="tab" id="tab-ruby" role="tab" aria-selected="true" onclick="selectSystem('ruby')">
+  <div class="tabs" role="group" aria-label="Laser medium">
+    <button type="button" class="tab" id="tab-ruby" aria-pressed="true" onclick="selectSystem('ruby')">
       Ruby <span class="sub">3‑level · 694 nm</span>
-    </div>
-    <div class="tab" id="tab-yag" role="tab" aria-selected="false" onclick="selectSystem('yag')">
+    </button>
+    <button type="button" class="tab" id="tab-yag" aria-pressed="false" onclick="selectSystem('yag')">
       Nd:YAG <span class="sub">4‑level · 1064 nm</span>
-    </div>
+    </button>
   </div>
 
   <section class="card">
@@ -163,18 +163,8 @@
   </section>
 
   <section class="card">
-    <h2>Parameters</h2>
-    <p class="section-note">Cross section, lifetimes, cavity and pump properties. Values load from the preset; edit any field and every plot below recomputes.</p>
-    <div class="param-grid" id="param-grid"></div>
-  </section>
-
-  <section class="card">
     <h2>Populations vs. pump power</h2>
     <p class="section-note" id="pop-note"></p>
-    <label style="display:flex; align-items:flex-start; gap:9px; font-size:13px; color:var(--text-dim); margin:2px 0 14px; cursor:pointer;">
-      <input type="checkbox" id="chk-naive" onchange="onNaiveToggle()" style="margin-top:2px; accent-color:var(--sys);">
-      <span>Show the <strong style="color:var(--text); font-weight:600;">naive prediction</strong> — N₂ if stimulated emission never clamped the inversion (i.e. only solving dN₂/dt = 0 alone, ignoring the photon equation)</span>
-    </label>
     <svg id="chart-pop" role="img" aria-label="Level populations versus pump" class="chart" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="chart-legend" id="pop-legend"></div>
   </section>
@@ -188,8 +178,18 @@
     <div id="warn-box"></div>
   </section>
 
-  <section class="card">
-    <h2>Solving the rate equations in time</h2>
+  <details class="card advanced">
+    <summary>Edit material and cavity parameters</summary>
+    <p class="section-note">Edits update the steady-state plots. Choosing a medium reloads its preset.</p>
+    <div class="param-grid" id="param-grid"></div>
+    <label style="display:flex; align-items:flex-start; gap:9px; font-size:13px; color:var(--text-dim); margin:2px 0 14px; cursor:pointer;">
+      <input type="checkbox" id="chk-naive" onchange="onNaiveToggle()" style="margin-top:2px; accent-color:var(--sys);">
+      <span>Show the <strong style="color:var(--text); font-weight:600;">naive prediction</strong> — N₂ if stimulated emission never clamped the inversion (i.e. only solving dN₂/dt = 0 alone, ignoring the photon equation)</span>
+    </label>
+  </details>
+
+  <details class="card advanced">
+    <summary>Simulate turn-on dynamics</summary>
     <p class="section-note">Pick a pump level and duration and integrate the coupled ODEs from a cold start (seeded by spontaneous emission). Above threshold, watch the upper‑level population and the photon field ring toward steady state in damped relaxation oscillations — extend the duration to confirm they settle.</p>
     <div class="slider-row">
       <div class="field">
@@ -210,12 +210,12 @@
       <p class="chart-title">Output power P<sub>out</sub>(t)</p>
       <svg id="chart-dyn-p" role="img" aria-label="Laser power over time" class="chart" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
-  </section>
+  </details>
 
-  <section class="card">
-    <h2>The equations being solved</h2>
+  <details class="card advanced">
+    <summary>The rate equations</summary>
     <footer class="eqbox" id="eqbox"></footer>
-  </section>
+  </details>
 
   <p class="credit">Space‑independent rate‑equation model · densities in cm⁻³ · all curves computed client‑side</p>
 </div>
@@ -569,8 +569,8 @@ function onParamChange(key, value){
 function selectSystem(sys){
   state.system = sys;
   state.params = Object.assign({}, PRESETS[sys]);
-  document.getElementById('tab-ruby').setAttribute('aria-selected', sys==='ruby');
-  document.getElementById('tab-yag').setAttribute('aria-selected', sys==='yag');
+  document.getElementById('tab-ruby').setAttribute('aria-pressed', sys==='ruby');
+  document.getElementById('tab-yag').setAttribute('aria-pressed', sys==='yag');
   document.documentElement.style.setProperty('--sys', sys==='ruby'?'var(--ruby)':'var(--yag)');
   document.documentElement.style.setProperty('--sys-soft', sys==='ruby'?'var(--ruby-soft)':'var(--yag-soft)');
   buildParamGrid();
@@ -710,7 +710,6 @@ document.getElementById('dyn-dur').addEventListener('input', ()=>{
 document.documentElement.style.setProperty('--sys','var(--ruby)');
 document.documentElement.style.setProperty('--sys-soft','var(--ruby-soft)');
 selectSystem('ruby');
-runDynamics();
 </script>
 <script src="../assets/js/course-back.js" defer></script>
 </body>
